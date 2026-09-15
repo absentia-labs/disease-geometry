@@ -41,4 +41,15 @@ squared_sum = pd.concat(tqdm(Parallel(n_jobs, return_as="generator_unordered")(
     delayed(residual_variance)(file) for file in files), total=len(files))).groupby(level=0).sum()
 hvg = (squared_sum.reindex(expected_sd.index) / (N[expected_sd.index] - 1)).sort_values(ascending=False)
 
+
 pd.to_pickle(hvg, "hvg.pkl")
+import json, cellxgene_census
+
+with cellxgene_census.open_soma(census_version="2025-11-17") as census:
+    var = cellxgene_census.get_var(
+        census, "homo_sapiens",
+        column_names=["feature_id", "feature_name", "feature_type"],
+    )
+
+json.dump(dict(zip(var.feature_id, var.feature_name)), open("ensembl_to_name.json", "w"))
+json.dump(dict(zip(var.feature_id, var.feature_type)), open("ensembl_to_biotype.json", "w"))

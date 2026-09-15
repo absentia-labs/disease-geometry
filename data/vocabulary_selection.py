@@ -1,18 +1,22 @@
-import pandas as pd
-from tqdm import tqdm
-from cellxgene_ontology_guide.ontology_parser import OntologyParser
-
+import argparse
+import json
+import os
 import numpy as np
+import pandas as pd
+from cellxgene_ontology_guide.ontology_parser import OntologyParser
+from tqdm import tqdm
+
 # Produce an estimate of dataset size and produce train test donor split including staging experiments:
 
-
 # Developer framework start scaffolding in a notebook, (add notebooks to git-ignore), then if general idea, we can use an LM, finally move to script
-import os
-import pandas as pd
-from tqdm import tqdm
+parser = argparse.ArgumentParser()
+parser.add_argument("--metadata-path", default="/media/lleger/LaCie1/cellxgene_metadata_shards/")
+parser.add_argument("--min-donor-counts", type=int, default=15)
+args = parser.parse_args()
+
 metadata = []
 
-data_path = "/media/lleger/LaCie1/cellxgene_metadata_shards/"
+data_path = args.metadata_path
 dataframes = os.listdir(data_path)
 
 for filename in tqdm(dataframes):
@@ -20,7 +24,6 @@ for filename in tqdm(dataframes):
     metadata.append(df)
 
 metadata = pd.concat(metadata) # concat on the fly takes more than 30mins, but memory usage is better
-
 
 print(metadata.shape)
 print(metadata['is_primary_data'].sum())
@@ -30,14 +33,14 @@ print(metadata_primary['donor_id'].nunique(), metadata_primary['observation_join
 metadata_primary.sample()
 print("unique donors", (metadata_primary.dataset_id + " " + metadata_primary.donor_id).nunique())
 print("unique tissue samples", (metadata_primary.dataset_id + " " + metadata_primary.donor_id + " " + metadata_primary.assay + " " + metadata_primary.tissue).nunique())
-print("unique cell samples", (metadata_primary.dataset_id + " " + metadata_primary.donor_id + " " 
+print("unique cell samples", (metadata_primary.dataset_id + " " + metadata_primary.donor_id + " "
                               + metadata_primary.assay + " " + metadata_primary.tissue + " " + metadata_primary.cell_type).nunique())
 print(metadata_primary.columns.tolist())
 
 # select vocabulary
 phenotypes = ['development_stage', 'cell_type' ,'disease', 'assay', 'tissue', 'sex']
 sample_size = 50_000
-n_donors = 15
+n_donors = args.min_donor_counts
 polygene_vocabulary = {}
 for phen in phenotypes:
     vc = metadata_primary.value_counts([phen, 'donor_id']).reset_index(name='n')
@@ -51,7 +54,6 @@ for phen in phenotypes:
     polygene_vocabulary[phen] = list(set(counts[counts['n_donors'] > n_donors].index.tolist()) - {"unknown"})
     print(len(polygene_vocabulary[phen]), f"{phen} categories", "\n")
 
-import json
 json.dump(polygene_vocabulary, open("polygene_vocabulary.json", "w"))
 
 
@@ -70,7 +72,7 @@ ONTOLOGY_CATEGORY = {"cell_type": "CL", "tissue": "UBERON", "disease": "MONDO"}
 def standard_category_ontology_hierarchy(df, category):
 
     ontology_parser = OntologyParser() # helper class to parse names and get hierarchy
-    
+
     counts = df[category + "_ontology_term_id"].value_counts()
     label_map = {ontology_parser.get_term_label(i): d for d, i in df[[category, f"{category}_ontology_term_id"]].drop_duplicates().values if ' || ' not in i} # small hic
     observed = pd.Series(counts.index.tolist()).str.split(' || ', regex=False).explode().unique()
@@ -97,5 +99,4 @@ for category in ONTOLOGY_CATEGORY:
         for parent in ancestors:
             if parent in leafs: coarse_ontology_map[category].setdefault(parent, []).append(child)
 
-import json
 json.dump(coarse_ontology_map, open("coarse_ontology_map.json", "w"))

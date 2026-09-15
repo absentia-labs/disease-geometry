@@ -1,13 +1,27 @@
-import numpy as np
+import argparse
 import json
+import os
+import sys
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import scanpy as sc
+from cellxgene_ontology_guide.ontology_parser import OntologyParser
+from cellxgene_ontology_guide.curated_ontology_term_lists import CuratedOntologyTermList, get_curated_ontology_term_list
+from tqdm import tqdm
 
 # Produce an estimate of dataset size and produce train test donor split including staging experiments:
-import os
-import pandas as pd
-from tqdm import tqdm
+parser = argparse.ArgumentParser()
+parser.add_argument("--metadata-path", default="/media/lleger/LaCie1/cellxgene_metadata_shards/")
+parser.add_argument("--train-test-split", type=float, default=0.7)
+args = parser.parse_args()
+
+sys.stdout = open("metadata_counts.txt", "w", buffering=1)
+
 metadata = []
 
-data_path = "/media/lleger/LaCie1/cellxgene_metadata_shards/"
+data_path = args.metadata_path
 dataframes = os.listdir(data_path)
 
 for filename in tqdm(dataframes):
@@ -64,8 +78,8 @@ metadata_primary['donor_key'] = metadata_primary['dataset_id'].astype(str).str.c
     metadata_primary['donor_id'].astype(str), sep=" & "
 )
 
-print('N donors pre-filtering:', metadata_primary['donor_key'].nunique()) 
-print('N donors:', filtered['donor_key'].nunique()) 
+print('N donors pre-filtering:', metadata_primary['donor_key'].nunique())
+print('N donors:', filtered['donor_key'].nunique())
 
 counts = filtered.groupby(["covariates", "donor_key"], observed=True).size()
 donor_covariates = counts.groupby(level=0).agg(lambda s: s.droplevel(0).to_dict()).rename("donor_counts").reset_index()
@@ -74,9 +88,8 @@ donor_covariates.to_pickle("donor_covariates.pkl")
 
 # Example of train-test split that is randomized per model seed
 # Perform a donor wise covariate split for the train - test
-import numpy as np
 np.random.seed(0)
-train_test_split = 0.7
+train_test_split = args.train_test_split
 assignment = {}
 
 for donors in donor_covariates['donor_counts'].sort_values(key=lambda s: s.map(lambda d: sum(d.values())), ascending=False):
@@ -105,16 +118,11 @@ per_disease.reset_index().sort_values(
     ascending=False,
 ).head(5)
 
-from cellxgene_ontology_guide.ontology_parser import OntologyParser
-from cellxgene_ontology_guide.curated_ontology_term_lists import CuratedOntologyTermList, get_curated_ontology_term_list
-
 op = OntologyParser()
 tg = get_curated_ontology_term_list(CuratedOntologyTermList.TISSUE_GENERAL)
 ids = filtered['tissue_ontology_term_id'].unique()
 m = {k: (op.get_term_label(v[0]) if v else 'unknown') for k, v in op.map_high_level_terms(list(ids), tg).items()}
 filtered['tissue_gene ral'] = filtered['tissue_ontology_term_id'].map(m).fillna('unknown')
-
-import numpy as np, pandas as pd
 
 def relabel(series, fn):
     codes, uniques = pd.factorize(series)
@@ -145,10 +153,6 @@ def build_overview(df, train_donors, phenotype='disease', column='tissue_general
 build_overview(filtered, train_donors, column='tissue_general', path='overview_tissue.pkl')
 build_overview(filtered, train_donors, column='cell_type', path='overview_cell_type.pkl')
 
-import json, numpy as np, pandas as pd
-
-import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns, scanpy as sc
-
 FIELDS = ['Cells', 'Donors', 'Train cells', 'Test cells', 'Train donors', 'Test donors']
 DISPLAY = ['Cells', 'Train cells', 'Test cells', 'Donors', 'Train donors', 'Test donors']
 
@@ -173,7 +177,7 @@ def plot_overview(table, n_rows=30, n_columns=5, stats=DISPLAY, size_bins=(1e4, 
     counts = cells.set_axis(row_key).set_axis(column_key, axis=1).groupby(level=0).sum().T.groupby(level=0).sum().T
     side = side.set_axis(row_key).groupby(level=0).sum()
     rows, cols = sorted(side.index, reverse=True), sorted(counts.columns)
-    for value in ['Normal', 'Other']: 
+    for value in ['Normal', 'Other']:
         if value in rows: rows.insert(0, rows.pop(rows.index(value)))
     if 'Other' in cols: cols.append(cols.pop(cols.index('Other')))
     counts, side, sizes = counts.reindex(index=rows, columns=cols).fillna(0), side.reindex(rows), np.asarray(sizes)
@@ -183,7 +187,7 @@ def plot_overview(table, n_rows=30, n_columns=5, stats=DISPLAY, size_bins=(1e4, 
     spacing = 1.3
     fig, ax = plt.subplots(figsize=(spacing * len(cols) + 1.75 * len(stats) + 3.5, .5 * len(rows) + 1), dpi=dpi)
 
-    ax.scatter([cols.index(c) for _, c in bubbles.index], [rows.index(r) for r, _ in bubbles.index], 
+    ax.scatter([cols.index(c) for _, c in bubbles.index], [rows.index(r) for r, _ in bubbles.index],
                s=sizes[np.digitize(bubbles.values, size_bins)], c=[color[r] for r, _ in bubbles.index], edgecolors='k', linewidth=lw, alpha=1)
     for size, label in zip(sizes, [f'<{b / 1e3:g}k' for b in size_bins] + [f'>{size_bins[-1] / 1e3:g}k']):
         ax.scatter([], [], s=size, c='k', alpha=.8, label=label)
@@ -255,6 +259,6 @@ def build_study_table(df, train_donors, study_data=None, age_map='age_map.json',
     if path: table.to_pickle(path) if path.endswith('.pkl') else table.to_csv(path, index=False)
     return table
 
-table = build_study_table(filtered, train_donors, study_data=pd.read_pickle('study_metadata.pkl'), path='study_table.csv')
+table = build_study_table(filtered, train_donors, study_data=pd.read_pickle('study_metadata.pkl'),)
 
 table.sort_values("dataset_id").to_csv('dataset_provenance.csv')

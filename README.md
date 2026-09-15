@@ -1,5 +1,6 @@
 # Information geometry reveals the organization of human diseases in single cell foundation models
 
+[![arXiv](https://img.shields.io/badge/arXiv-504.13044v1-b31b1b.svg)](https://arxiv.org/abs/2504.13044v1)
 <!--
 Readme structure:
 1. Title + one-line summary
@@ -13,14 +14,9 @@ Readme structure:
 9. Citation
 -->
 
-A geometric framework that places diseases, cell types, and tissues on a unified
-statistical manifold, turning categorical disease labels into continuous
-pathological coordinates.
-
-[![arXiv](https://img.shields.io/badge/arXiv-504.13044v1-b31b1b.svg)](https://arxiv.org/abs/2504.13044v1)
+A geometric framework that places diseases, cell types, and tissues on a unified statistical manifold, turning categorical disease labels into continuous pathological coordinates.
 <!--[![journal](https://img.shields.io/badge/journal-DOI-blue)](<url>)-->
 <!--[![weights](https://img.shields.io/badge/weights-HuggingFace-yellow)](<url>)-->
-
 ## Overview
 
 ![Manifold overview](assets/figure1.png)
