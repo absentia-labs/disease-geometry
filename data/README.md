@@ -46,10 +46,12 @@ python metadata_counts.py --metadata-path "your-metadata-path" \
 
 **System requirements**: 5TB of disk space. scRNA-seq datasets size 2.2TB and downstream processing requires an additional 2.8TB (filtering + shuffling). Metadata occupies 8GB
 
-## Method notes
+## Metadata summary plot
 
 <!-- 
+Method notes
 things like specific parameter choices
 and caveats and known issues and limitations
+ADD sanity check on HVG cool plot
 -->
-![Donor coverage per label](assets/donor_coverage.png)
+![Donor coverage per label](../assets/tissue_overview.png)
