@@ -1,11 +1,19 @@
 ## HVG script :
-import os, numpy as np, pandas as pd, scanpy as sc
-from joblib import Parallel, delayed
-from skmisc.loess import loess
+import argparse, json
 from tqdm import tqdm
+import cellxgene_census
+from skmisc.loess import loess
+from joblib import Parallel, delayed
+import os, numpy as np, pandas as pd, scanpy as sc
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--output-path", default="/media/rohola/ssd_storage/primary/")
+parser.add_argument("--census-version", default="2025-11-17")
+args = parser.parse_args()
 
 ## HVG script:
-path = output_path
+
+path = args.output_path
 files = os.listdir(path)
 n_jobs = 8
 
@@ -45,7 +53,7 @@ hvg = (squared_sum.reindex(expected_sd.index) / (N[expected_sd.index] - 1)).sort
 
 json.dump(hvg.to_dict(), open("hvg.json", "w"))
 
-with cellxgene_census.open_soma(census_version=census_version) as census:
+with cellxgene_census.open_soma(census_version=args.census_version) as census:
     var = cellxgene_census.get_var(
         census, "homo_sapiens",
         column_names=["feature_id", "feature_name", "feature_type"],

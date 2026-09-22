@@ -1,35 +1,23 @@
-import argparse
 import os
 import json
 import math
 import h5py
+import argparse
 import numpy as np
-import pandas as pd
+from tqdm import tqdm
 import scipy.sparse as sp
-import scanpy as sc
-import anndata as ad
-import cellxgene_census
 from anndata import AnnData
 from anndata.experimental import read_elem, sparse_dataset
-from joblib import Parallel, delayed
-from skmisc.loess import loess
-from tqdm import tqdm
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--data-path", default="/media/lleger/LaCie1/cellxgene/")
 parser.add_argument("--output-path", default="/media/rohola/ssd_storage/primary/")
-parser.add_argument("--shuffled-output-path", default="/home/lleger/Documents/primary/")
 parser.add_argument("--shard-size", type=int, default=10_000)
-parser.add_argument("--bucket-size", type=int, default=30)
-parser.add_argument("--census-version", default="2025-11-17")
 args = parser.parse_args()
 
 data_path = args.data_path
 output_path = args.output_path
-shuffled_output_path = args.shuffled_output_path
 shard_size = args.shard_size
-bucket_size = args.bucket_size # shards
-census_version = args.census_version
 
 phenotypes = ['development_stage', 'cell_type', 'disease', 'assay', 'tissue', 'sex']
 polygene_vocabulary = json.load(open("polygene_vocabulary.json"))
