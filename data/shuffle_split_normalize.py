@@ -12,7 +12,6 @@ parser.add_argument("--donor-covariates-path", default="donor_covariates.pkl")
 parser.add_argument("--train-test-split", default=0.7)
 parser.add_argument("--shuffled-output-path", default="/home/lleger/Documents/")
 parser.add_argument("--shard-size", type=int, default=10_000)
-parser.add_argument("--eval-size", type=int, default=5_000)
 parser.add_argument("--bucket-size", type=int, default=50)
 parser.add_argument("--min_umi", type=int, default=300)
 parser.add_argument("--noisy_genes", type=int, default=3)
@@ -50,11 +49,8 @@ np.random.shuffle(files)
 files = files[:int(args.subset*len(files))] #optional subset
 
 def normalize_gene_expression(adata, noisy_count=args.noisy_genes):
-    counts = adata.X
-    retained = np.diff(counts.indptr) >= args.min_umi
-
-    result = adata[retained].copy()
-    print("removed", adata.shape[0] - result.shape[0])
+    result = adata[np.diff(adata.X.indptr) >= args.min_umi].copy()
+    print("removed", adata.n_obs - result.n_obs)
     matrix = result.X.astype(np.float32, copy=True)
 
     totals = np.asarray(matrix.sum(axis=1)).flatten()
@@ -70,8 +66,7 @@ def normalize_gene_expression(adata, noisy_count=args.noisy_genes):
     return result
 
 def reindex(adata):
-    adata.obs['donor_key'] = adata.obs['dataset_id'] + " & " + adata.obs['donor_id']
-
+    adata.obs['donor_key'] = adata.obs['dataset_id'].astype(str) + " & " + adata.obs['donor_id'].astype(str)
     X = sp.csr_matrix(adata.X)
     new_col = gene_index.get_indexer(adata.var_names)[X.indices]  # -1 = gene not in `genes`
     keep = new_col >= 0
@@ -93,30 +88,32 @@ leftover_paths = {split: os.path.join(shuffled_output_path, "_leftover", split) 
 for path in list(split_paths.values()) + list(leftover_paths.values()) + [eval_path]:
     os.makedirs(path, exist_ok=True)
 
-def write_shards(data, path, prefix, leftover_path=None, start=0):
-    """Write full `shard_size` shards; hand the remainder to `leftover_path` if given."""
+def stack(parts):
+    """Concatenate parts that already share `genes` as their var axis."""
+    if len(parts) == 1:
+        return parts[0]
+    return ad.AnnData(
+        X=sp.vstack([part.X for part in parts], format="csr"),
+        obs=pd.concat([part.obs for part in parts]),
+        var=parts[0].var.copy(),
+    )
+
+def write_shards(data, path, prefix, leftover_path):
+    """Write full `shard_size` shards; hand the remainder to `leftover_path`."""
     full = data.n_obs // shard_size
     for index in range(full):
         data[index * shard_size:(index + 1) * shard_size].copy() \
-            .write_h5ad(f"{path}{prefix}{start + index:05d}.h5ad")
+            .write_h5ad(f"{path}{prefix}{index:05d}.h5ad")
 
     remainder = data[full * shard_size:]
     if remainder.n_obs:
-        remainder.copy().write_h5ad(f"{leftover_path}{prefix}{start:05d}.h5ad")
-    return full
+        remainder.copy().write_h5ad(f"{leftover_path}{prefix}00000.h5ad")
 
 def lazy_shuffle(job):
     bucket_files = files[job * bucket_size:(job + 1) * bucket_size]
-    rng = np.random.default_rng(job)
 
-    shards = [reindex(sc.read_h5ad(dataset_path + file)) for file in bucket_files]
-    data = ad.AnnData(
-        X=sp.vstack([part.X for part in shards], format="csr"),
-        obs=pd.concat([part.obs for part in shards]),
-        var=shards[0].var.copy(),
-    )
-    del shards
-    data = data[rng.permutation(data.n_obs)]
+    data = stack([reindex(sc.read_h5ad(dataset_path + file)) for file in bucket_files])
+    data = data[np.random.default_rng(job).permutation(data.n_obs)]
 
     is_train = data.obs['donor_key'].isin(train_donors).to_numpy()
     for split, mask in (("train", is_train), ("test", ~is_train)):
@@ -137,44 +134,24 @@ def repack(split):
         count += buffer[-1].n_obs
 
         while count >= shard_size:
-            merged = sc.concat(buffer, join="outer") if len(buffer) > 1 else buffer[0]
+            merged = stack(buffer)
             merged = merged[np.random.default_rng(index).permutation(merged.n_obs)]
             merged[:shard_size].copy().write_h5ad(f"{path}repack_chunk{index:05d}.h5ad")
             buffer, count, index = [merged[shard_size:].copy()], count - shard_size, index + 1
 
     if count:                                            # single ragged tail per split
-        tail = sc.concat(buffer, join="outer") if len(buffer) > 1 else buffer[0]
-        tail.copy().write_h5ad(f"{path}repack_chunk{index:05d}.h5ad")
+        stack(buffer).copy().write_h5ad(f"{path}repack_chunk{index:05d}.h5ad")
 
     shutil.rmtree(leftover_path)
 
 for split in split_paths:
     repack(split)
 
-    path = split_paths[split]
+# eval is the first shard of the test split, moved out before test is renumbered
+test_path = split_paths["test"]
+shutil.move(test_path + sorted(os.listdir(test_path))[0], f"{eval_path}cxg_eval.h5ad")
+
+for split, path in split_paths.items():
     for chunk, file in enumerate(sorted(os.listdir(path))):
         os.rename(path + file, f"{path}cxg_chunk{chunk:05d}.h5ad")
     print(split, "shards:", len(os.listdir(path)))
-
-
-# eval is a 5k subset of the test split, sampled uniformly across its shards
-test_files = sorted(os.listdir(split_paths["test"]))
-quota = np.diff(np.linspace(0, args.eval_size, len(test_files) + 1).round().astype(int))
-  
-
-def sample(file, size, seed):
-    if size == 0:
-        return None
-    handle = ad.read_h5ad(split_paths["test"] + file, backed='r')
-    rows = np.sort(np.random.default_rng(seed).choice(handle.n_obs, min(size, handle.n_obs), replace=False))
-    return handle[rows].to_memory()
-
-
-samples = Parallel(number_of_jobs)(delayed(sample)(file, size, seed)
-                                   for seed, (file, size) in enumerate(tqdm(list(zip(test_files, quota)), desc="eval")))
-samples = [s for s in samples if s is not None]
-
-evaluation = sc.concat(samples, join="outer")
-evaluation = evaluation[np.random.default_rng(0).permutation(evaluation.n_obs)].copy()
-evaluation.write_h5ad(f"{eval_path}cxg_eval.h5ad")
-print("eval cells:", evaluation.n_obs)

@@ -18,8 +18,10 @@ In this module, we provide the necessary scripts to generate the dataset analyze
 |---|---|---|---|
 | `data_collection.py` | downloads cells from CellxGene platform | CellxGene Census version and minimum dataset size for filtering, default: $10^4$ |  `<output path>/<dataset_id>.h5ad` |
 | `vocabulary_selection.py` | selects phenotype vocabulary and creates a coarse ontology map for ambiguous labels | metadata shards and minimum number of donors per label, default: 15 | `polygene_vocabulary.json`, `coarse_ontology_map.json` |
-| `sharded_dataset_creation.py` | filters cells to the vocabulary, ranks genes by residual variance and lazily shuffles the shards | downloaded datasets, shard size, default: $10^4$ cells, lazy shuffle bucket size, default: 30 shards, and CellxGene Census version | `<output path>/<dataset_id>_chunk<i>.h5ad`, `hvg.pkl`, `hvg.json`, `<shuffled output path>/cxg_chunk<i>.h5ad` |
+| `sharded_dataset_creation.py` | filters cells to the vocabulary and writes them as uniform raw count shards | downloaded datasets and shard size, default: $10^4$ cells | `<output path>/<dataset_id>_chunk<i>.h5ad` |
+| `running_hvg.py` | ranks genes by residual variance in a streaming pass over the shards and pulls the Ensembl gene annotations | filtered shards and CellxGene Census version | `hvg.json`, `ensembl_to_name.json`, `ensembl_to_biotype.json` |
 | `metadata_counts.py` | donor wise covariate train-test split and dataset overview plots | metadata shards and train-test split fraction, default: 0.7 | `donor_covariates.pkl`, `overview.svg`, `dataset_provenance.csv` |
+| `shuffle_split_normalize.py` | reindexes the shards to the gene vocabulary, normalizes counts, lazily shuffles and splits donor wise into train, test and eval | filtered shards, `hvg.json`, `donor_covariates.pkl`, train-test split fraction, default: 0.7, shard size, default: $10^4$ cells, lazy shuffle bucket size, default: 50 shards, minimum UMI count per cell, default: 300, and noisy count threshold, default: 3 | `<shuffled output path>/primary_train/cxg_chunk<i>.h5ad`, `primary_test/cxg_chunk<i>.h5ad`, `primary_eval/cxg_eval.h5ad` |
 
 ## Usage
 
@@ -35,14 +37,25 @@ python vocabulary_selection.py --metadata-path "your-metadata-path" \
 
 python sharded_dataset_creation.py --data-path "your-path" \
                                    --output-path "your-filtered-path" \
-                                   --shuffled-output-path "your-shuffled-path" \
-                                   --shard-size 1e4 \
-                                   --bucket-size 30 \
-                                   --census-version "2025-11-17"
+                                   --shard-size 1e4
+
+python running_hvg.py --output-path "your-filtered-path" \
+                      --census-version "2025-11-17"
 
 python metadata_counts.py --metadata-path "your-metadata-path" \
                           --train-test-split 0.7
+
+python shuffle_split_normalize.py --output-path "your-filtered-path" \
+                                  --shuffled-output-path "your-shuffled-path" \
+                                  --donor-covariates-path "donor_covariates.pkl" \
+                                  --train-test-split 0.7 \
+                                  --shard-size 1e4 \
+                                  --bucket-size 50 \
+                                  --min_umi 300 \
+                                  --noisy_genes 3
 ```
+
+> `shuffle_split_normalize.py` runs after `metadata_counts.py`, since the split follows the donor assignment in `donor_covariates.pkl`, and reads the gene vocabulary from `../model/vocab/hvg.json`. The eval set is the first shard of the test split, held out of `primary_test` before its shards are renumbered.
 
 **System requirements**: 5TB of disk space. scRNA-seq datasets size 2.2TB and downstream processing requires an additional 2.8TB (filtering + shuffling). Metadata occupies 8GB
 
