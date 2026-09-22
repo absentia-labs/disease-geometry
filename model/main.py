@@ -1,37 +1,35 @@
 """
-train or resume training of a BERT-style masked language model
+train BERT-style masked language model
 """
-import os
-import pickle
+import os, pickle
+import numpy as np, pandas as pd
 
-import wandb
-import accelerate
-import numpy as np
-import transformers
+import wandb, accelerate, transformers
 
-from erelab.polygene.configs import parse_args, TrainConfig
-from erelab.polygene.data_utils import (
-    DataCollatorForPhenotypicMLM, GeneTokenizer, IterableAnnDataset
-)
-from erelab.polygene.eval.metrics import set_seed
-from erelab.polygene.model.model import Polygene
-from erelab.polygene.data_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
+from disease_geometry.model.config import parse_args, set_seed
+from disease_geometry.model.architecture.model import Polygene
+from disease_geometry.model.train_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
+from disease_geometry.model.train_utils import DataCollatorForPhenotypicMLM, GeneTokenizer, IterableAnnDataset
 
 
 if __name__ == "__main__":
     config = parse_args()
+
+    config.donor_covariates_path
+
+
+    raise
     set_seed(config.seed)
     distributed_state = accelerate.PartialState()
 
     tokenizer = GeneTokenizer(config)
-    config: TrainConfig = config
     np.random.shuffle(config.train_data_paths)
     
-    os.environ.update({ "WANDB_PROJECT": "Disease Geometry", "WANDB_LOG_MODEL": "false", })
+    os.environ.update({ "WANDB_PROJECT": "Curvature", "WANDB_LOG_MODEL": "false",})
     print(config.output_dir)
-    working_dir = config.output_dir 
-    os.makedirs(working_dir, exist_ok=True) 
-    with open(os.path.join(working_dir, "tokenizer.pkl"), "wb") as f: pickle.dump(tokenizer, f)
+
+    os.makedirs(config.output_dir, exist_ok=True) 
+    with open(os.path.join(config.output_dir, "tokenizer.pkl"), "wb") as f: pickle.dump(tokenizer, f)
 
     # Divide `config.train_data_paths` across the processes. Processes is different from workers handled by accelerate and for multi-GPU
     assert len(config.train_data_paths) % distributed_state.num_processes == 0, "num train paths is multiple of processes"
@@ -77,17 +75,17 @@ if __name__ == "__main__":
     eval_dataset = IterableAnnDataset(config.eval_data_paths, config, tokenizer)
 
     training_args = transformers.TrainingArguments(
-        output_dir=working_dir,
+        output_dir=config.output_dir,
         overwrite_output_dir=True,  # saving tokenizer first
         
         logging_steps=200,
-        logging_dir=working_dir,
+        logging_dir=config.output_dir,
         logging_first_step=True,
 
         save_total_limit=config.num_saves,
         save_strategy="steps",
         save_steps=config.save_steps,
-        run_name=working_dir.split('/')[-1],
+        run_name=config.output_dir.split('/')[-1],
         report_to=["wandb"],
         load_best_model_at_end=False,
 
@@ -128,12 +126,7 @@ if __name__ == "__main__":
     # Train the model
     trainer.train()
 
-    tokenizer.update_from_model_memory(model.config.updates_memory)
-    with open(os.path.join(working_dir, "tokenizer.pkl"), "wb") as f: # save last version of tokenizer in case vocab grows
-        pickle.dump(tokenizer, f)
-
     # Evaluate the model
-    eval_dataset.tokenizer = tokenizer
     trainer.evaluate()
 
     wandb.finish()

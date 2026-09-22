@@ -3,13 +3,13 @@
 [![arXiv](https://img.shields.io/badge/arXiv-504.13044v1-b31b1b.svg)](https://arxiv.org/abs/2504.13044v1)
 <!--
 Readme structure:
-1. Title + one-line summary
+1. Title + description
 2. Abstract / overview (+ Figure 1)
 3. Repository structure
 4. Installation
 5. Data
 6. Model weights / checkpoints
-7. Quickstart
+7. Examples
 8. Reproducing the paper
 9. Citation
 -->

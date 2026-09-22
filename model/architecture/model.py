@@ -6,24 +6,21 @@ Hence, there is significantly more code because vanilla DistilBERT has no `token
 
 from typing import Optional, Tuple, Union
 
+import os
 import torch
-import numpy as np
+import pickle
 import transformers
 from torch import nn
 from transformers.activations import get_activation
-from transformers.modeling_outputs import MaskedLMOutput
 from transformers.utils import logging
+from transformers.modeling_outputs import MaskedLMOutput
 from erelab.polygene.data_utils.tokenization import GeneTokenizer
 logger = logging.get_logger(__name__)
 
 
 class PositionlessEmbeddings(nn.Module):
     """
-    Copied from `BertEmbeddings`, not DistilBERT embeddings because DistilBERT does not use `token_type_ids`.
-    Differences from `BertEmbeddings` are:
-        - `position_embeddings` are removed.
-        - registered_buffers are removed because we assume `token_type_embeddings` are always passed in
-
+    Forked `BertEmbeddings`
     An expressed gene is the sum of:
         the "word_embedding", which represents the expression level (i.e. bin number)
         the "token_type_embedding", which represents the specific gene
@@ -155,78 +152,6 @@ class Polygene(transformers.DistilBertPreTrainedModel):
             #hidden_states=distilbert_output,
             #attentions=distilbert_output.attentions,  
         )
-    
-        # With a transformer of contextualize PG, we can embed diseases onto a manifold of actractor bassins. introduce some modifications.
-
-        # by doing so maximizing the likelihood becomes equivalent to maximizing the angular alignment or cosine similarity
-        # between latent representations a prediction head or vocabulary martrix weights
-        # we embed cell states on a hypersphere, assign coordinates that live on the surface of a hypersphere. 
-        # what this means is diseases that depart from a healthy state share integral paths, they share decay similarity in their gradient flow curves
-        
-        # with tied embeddding and prediction weight matrices and embeddings normalised to the unit sphere or the n-unit. S^n
-
-        # We acheive this by training MLM and enhancing the interpretability of by constraining embeddings and a embedding matrix to the n-dimensional unit sphere 
-        # what we notice is a semantic organsiation of disease by tissues and cell type and an emergent* analogical structure, which is induced by minimizing KL.
-
-        # there was this last conceptualization missing, Elazer's question persisted: What are you trying to say about disease. 
-        # this lead to think about the shared pluripotence of healthy cells and the unviable endotyping currently found in disease state modeling that fails to account
-        # for its infinite stratification and fractal dimensionality/complexity
-
-        # once we do, we see there are lots of emergent properties/structure induced by our uncertainty minimization
-    
-    def update_network(self, neural_updates: dict, input_ids, tokenizer):
-        """
-        Method to update embeddings and prediction head shape
-
-        neural_updates: dict
-        neural_updates = {"token_values":[], "token_types": [],
-                               "token_value_str":[], "token_type_of_values":[]}
-        """
-        device = self.embeddings.token_value_embeddings.weight.device
-        for idx, token_value_str in enumerate(neural_updates['token_value_str'][:]): 
-            if token_value_str in self.config.updates_memory['token_value_str']: 
-                if neural_updates['token_values'][idx] != self.config.updates_memory['token_values'][idx]:
-                    input_ids[input_ids == neural_updates['token_values'][idx]] = self.config.updates_memory['token_values'][idx]
-                    tokenizer.sync(self.config.updates_memory, num=self.config.vocab_size - len(self.config.updates_memory['token_value_str']))
-
-                neural_updates['token_values'].pop(0)
-                neural_updates['token_value_str'].pop(0)
-                neural_updates['token_type_of_values'].pop(0)
-        
-        if neural_updates['token_values']: # token values in current implementation are added at the end of the vocabulary
-            # first grow the token value embedding lookup
-            vocab, dim = self.embeddings.token_value_embeddings.weight.shape 
-            new_embeddings = nn.Embedding(vocab + len(neural_updates['token_values']), dim)
-            with torch.no_grad():
-                new_embeddings.weight[:vocab] = self.embeddings.token_value_embeddings.weight
-            self.embeddings.token_value_embeddings = new_embeddings.to(device)
-            
-            # do the same for the prediction head
-            classifier = self.prediction_head[-1]
-            new_classifier = nn.Linear(dim, vocab + len(neural_updates['token_values']))
-            with torch.no_grad():
-                new_classifier.weight[:vocab] = classifier.weight
-                new_classifier.bias[:vocab] = classifier.bias
-            self.prediction_head[-1] = new_classifier.to(device)
-
-            self.config.vocab_size += len(neural_updates['token_values'])
-            self.config.updates_memory['token_values'].extend(neural_updates['token_values'])
-            self.config.updates_memory['token_value_str'].extend(neural_updates['token_value_str'])
-            self.config.updates_memory['token_type_of_values'].extend(neural_updates['token_type_of_values'])
-
-        if neural_updates['token_types']: # token types are added in the middle (and at the end for genes but currently not supported)
-            # insert lines
-            insert_idx = neural_updates['token_types'][0]
-            n_types = len(neural_updates['token_types'])
-            type_vocab, dim = self.embeddings.token_type_embeddings.weight.shape
-            new_embeddings = nn.Embedding(type_vocab + n_types, dim)
-
-            with torch.no_grad():
-                new_embeddings.weight[:insert_idx] = self.embeddings.token_type_embeddings.weight[:insert_idx]
-                new_embeddings.weight[insert_idx + n_types:] = self.embeddings.token_type_embeddings.weight[insert_idx:]
-            self.embeddings.token_type_embeddings = new_embeddings.to(device)
-
-            self.config.type_vocab_size += n_types
 
     def save_pretrained(self, save_directory, **kwargs):
         """
@@ -238,8 +163,7 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         super().save_pretrained(save_directory, **kwargs)
 
         self.prediction_head[-1].weight = self.embeddings.token_value_embeddings.weight
-import os
-import pickle
+
 
 def load_trained_model(directory, checkpoint_n=-1):
 
@@ -252,34 +176,3 @@ def load_trained_model(directory, checkpoint_n=-1):
     model.to("cuda:0")
     model.eval()
     return model, tokenizer
-
-
-#class  MultiPredictionHead(nn.Module):
-#    def __init__(self, config, included_phenotypes, phenotypic_token_map, n_bins, loss):
-#        super().__init__()
-#        self.loss = loss
-#        self.n_bins = n_bins
-#        self.included_phenotypes = included_phenotypes
-#        self.phenotypic_token_map = phenotypic_token_map
-#        self.obs_prediction_heads = nn.ModuleList([nn.Linear(config.dim, len(phenotypic_token_map[phenotype])) for phenotype in included_phenotypes])
-#
-#        self.genotype_prediction_head =  nn.Linear(config.dim, n_bins)
-#        self.phenotype_offset_in_vocab = np.cumsum([4] + [len(phenotypic_token_map[phenotype]) for phenotype in included_phenotypes])
-#
-#    def forward(self, x, y=None):
-#        # x (B, S, E) and y (B, S,)
-#        classification_token, genotype_tokens = x[:, 0, :], x[:, 1+len(self.included_phenotypes):, :]
-#        obs_y_pred = [head(classification_token) for head in self.obs_prediction_heads] # (P, B, P_i)
-#        genotype_y_pred = self.genotype_prediction_head(genotype_tokens) # (B, G, BINS)
-#        
-#        total_loss = None
-#        if y is not None:
-#            phenotype_loss = sum([self.loss(obs_y_pred[idx], (y[:, 1+idx] - self.phenotype_offset_in_vocab[idx]).clamp(min=-100)) for idx in range(len(self.included_phenotypes))])
-#            genotype_loss = self.loss(genotype_y_pred.view(-1, self.n_bins), (y[:, 1+len(self.included_phenotypes):] - self.phenotype_offset_in_vocab[-1]).clamp(min=-100).view(-1))
-#            total_loss = 0.5 * phenotype_loss/len(self.included_phenotypes) + 0.5 * genotype_loss
-#        
-#        reconstruct_x = x.new_zeros(x.shape[0], x.shape[1], self.phenotype_offset_in_vocab[-1] + self.n_bins)
-#        reconstruct_x[:, 1+len(self.included_phenotypes):, -self.n_bins:] = genotype_y_pred
-#        for idx, phenotype_pred in enumerate(obs_y_pred):
-#            reconstruct_x[:, 1+idx, self.phenotype_offset_in_vocab[idx]:self.phenotype_offset_in_vocab[idx+1]] = phenotype_pred
-#        return reconstruct_x, total_loss

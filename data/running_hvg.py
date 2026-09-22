@@ -3,7 +3,9 @@ import os, numpy as np, pandas as pd, scanpy as sc
 from joblib import Parallel, delayed
 from skmisc.loess import loess
 from tqdm import tqdm
-path = "/media/rohola/ssd_storage/cxg/"
+
+## HVG script:
+path = output_path
 files = os.listdir(path)
 n_jobs = 8
 
@@ -41,11 +43,9 @@ squared_sum = pd.concat(tqdm(Parallel(n_jobs, return_as="generator_unordered")(
     delayed(residual_variance)(file) for file in files), total=len(files))).groupby(level=0).sum()
 hvg = (squared_sum.reindex(expected_sd.index) / (N[expected_sd.index] - 1)).sort_values(ascending=False)
 
+json.dump(hvg.to_dict(), open("hvg.json", "w"))
 
-pd.to_pickle(hvg, "hvg.pkl")
-import json, cellxgene_census
-
-with cellxgene_census.open_soma(census_version="2025-11-17") as census:
+with cellxgene_census.open_soma(census_version=census_version) as census:
     var = cellxgene_census.get_var(
         census, "homo_sapiens",
         column_names=["feature_id", "feature_name", "feature_type"],
