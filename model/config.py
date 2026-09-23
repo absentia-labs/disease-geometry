@@ -28,8 +28,10 @@ class Config:
     max_sequence_length: int
 
     # model parameters and options
+    model_config: str # path to json config
     dim: int
     n_layers: int
+
     sparse: bool # sparse autoencoding or fixed genes and ordering
     tied: bool # tied classification head and vocabulary matrix
     unit_sphere_constraint: bool # embeddings mapped onto hypersphere
@@ -87,6 +89,7 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--max_sequence_length", type=int, default=2000, help="The maximum sequence length for the transformer.")
 
     # model parameters and options
+    parser.add_argument("--model_config", type=str, help="path to model_config", default="disease_geometry/model/architecture/polygene.json")
     parser.add_argument("--dim", type=int, help="the hidden dimension of the transformer", default=42)
     parser.add_argument("--n_layers", type=int, help="the number of transformer layers", default=42)
 

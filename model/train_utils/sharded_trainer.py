@@ -6,8 +6,7 @@ import torch
 import datasets
 import transformers
 from torch.utils.data import Dataset, DataLoader
-from collections import deque, defaultdict
-from erelab.polygene.data_utils.tokenization import GeneTokenizer
+from disease_geometry.model.train_utils.tokenizer import GeneTokenizer
 from sklearn.metrics import accuracy_score, precision_score, recall_score
 
 from transformers import TrainerCallback
@@ -30,10 +29,6 @@ class ShardedTrainer(transformers.Trainer):
         self.tokenizer = tokenizer
         self.compute_metrics = self._compute_metrics
         self.preprocess_logits_for_metrics = self._preprocess_logits_argmax
-        
-        #self.buffer = defaultdict(lambda: deque(maxlen=50))
-        #self.monitor_collapse = monitor_collapse
-        #self.compound_loss = compound_loss
 
     def get_train_dataloader(self) -> torch.utils.data.DataLoader:
         """
@@ -89,10 +84,10 @@ class ShardedTrainer(transformers.Trainer):
             "shuffle": False,
             "drop_last": False,
         }
-
         return DataLoader(eval_dataset, **dataloader_params)
 
     def _maybe_log_save_evaluate(self, tr_loss, grad_norm, model, trial, epoch, ignore_keys_for_eval):
+        # checkpoint saving logarithmic in step number
         step = self.state.global_step
 
         if self.control.should_log and step > self._globalstep_last_logged:
@@ -156,9 +151,6 @@ class ShardedTrainer(transformers.Trainer):
             gene_metrics = classification_metrics(y_pred[mask], y[mask])
             metrics.update({f"Genotype_{key}": value for key, value in gene_metrics.items()})
 
-        # Metrics to quantify feature collapse
-        #NC1, NC2 = self.neural_collapse_metrics()
-        #metrics["NC1"] = NC1; metrics["NC2"] = NC2
         return metrics
     
     def _preprocess_logits_argmax(self, logits, labels):
@@ -192,60 +184,3 @@ def classification_metrics(flat_preds: np.ndarray, flat_labels: np.ndarray) -> d
             "accuracy": accuracy_score(flat_labels, flat_preds),
             "f1":  2 / ((1 / r) + (1 / p)) if r > 0 and p > 0 else 0
         }
-
-# Potential fix, compound loss function to mitigate feature collapse.
-# 
-#def compute_loss(
-#    self,
-#    model,
-#    inputs,
-#    return_outputs = False,
-#    num_items_in_batch = None,
-#):
-#    outputs = model(**inputs)
-#    loss = outputs.loss
-#
-#    if self.compound_loss and self.train_step > int(1e3) and self.train_step % self.update_every == 0:
-#        all_embeddings = [torch.stack(list(dq)) for dq in self.buffer.values() if len(dq) > 0]
-#        history_Z = torch.cat(all_embeddings, dim=0)  # (K, D)
-#        current_Z = outputs.hidden_states[:, 1 + self.tokenizer.phenotypic_types.index("disease")]
-#        Z = torch.cat([current_Z, history_Z])
-#        v_disease = torch.mean(torch.clamp(1 -  torch.std(Z, dim=0), min=0.0).pow(2))
-#        l_uniform = torch.log(torch.exp(-torch.cdist(current_Z, Z.detach(), p=2).pow(2)).mean())
-#        loss = loss + 1e-2 * v_disease + 1e-3 * l_uniform
-#
-#    self.train_step += 1
-#
-#    if self.monitor_collapse:
-#        x = inputs['input_ids'][:, 1 + self.tokenizer.phenotypic_types.index("disease")] # (B, S)[:, idx]
-#        z = outputs.hidden_states[:, 1 + self.tokenizer.phenotypic_types.index("disease")] # (B, S, D)[:, idx]
-#        for index, vector in zip(x.tolist(), z):
-#            self.buffer[index].append(vector.detach().clone())
-#    return (loss, outputs) if return_outputs else loss
-
-#    def buffer_length(self):
-#        size = 0
-#        for key in self.buffer:
-#            for batch in self.buffer[key]:
-#                size += len(batch)
-#        return size
-
-#    def neural_collapse_metrics(self):
-#        records = [{"disease": disease_id, "embedding": embedding.detach().cpu().numpy()} for disease_id, dq in self.buffer.items() for embedding in dq ]
-#        df = pd.DataFrame(records)
-#        K = len(df["disease"].unique())
-#        stats_df = df.groupby("disease").apply( lambda g: pd.Series({
-#                                                    "mean": np.array(g["embedding"].tolist()).mean(axis=0),
-#                                                    "covar": np.cov(np.array(g["embedding"].tolist()).T, bias=True) })).reset_index()
-#
-#        covariance_K = np.array(stats_df["covar"].tolist()).mean(axis=0)
-#        covariance_G = np.cov(np.array(stats_df["mean"].tolist()).T, bias=True)
-#        NC1 = (1 / K) * np.trace(covariance_K @ np.linalg.pinv(covariance_G))
-#
-#        means = np.array(stats_df["mean"].tolist()) - np.array(stats_df["mean"].tolist()).mean(axis=0)
-#        M = means / np.linalg.norm(means, axis=1, keepdims=True)
-#        MMT = M @ M.T
-#        NC2 = np.linalg.norm(MMT / np.linalg.norm(MMT, "fro") - (1 / np.sqrt(K - 1)) * (np.eye(K) - (1 / K) * np.ones((K, K))), "fro")
-#
-#        return np.log(float(NC1)), float(NC2)
-

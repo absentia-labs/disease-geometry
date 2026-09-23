@@ -9,7 +9,7 @@ import wandb, accelerate, transformers
 from disease_geometry.model.config import parse_args, set_seed
 from disease_geometry.model.architecture.model import Polygene
 from disease_geometry.model.train_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
-from disease_geometry.model.train_utils import GeneTokenizer, DataCollatorForPhenotypicMLM, IterableAnnDataset
+from disease_geometry.model.train_utils import GeneTokenizer, DataCollator, IterableAnnDataset
 
 
 if __name__ == "__main__":
@@ -26,60 +26,29 @@ if __name__ == "__main__":
     os.makedirs(config.output_dir, exist_ok=True) 
     with open(os.path.join(config.output_dir, "tokenizer.pkl"), "wb") as f: pickle.dump(tokenizer, f)
 
-    # Divide `config.train_data_paths` across the processes. Processes is different from workers handled by accelerate and for multi-GPU
-    assert len(config.train_data_paths) % distributed_state.num_processes == 0, "num train paths is multiple of processes"
-    shards_per_process = len(config.train_data_paths) // distributed_state.num_processes
-    rank = distributed_state.process_index
-    process_train_paths = config.train_data_paths[shards_per_process * rank: shards_per_process * (rank + 1)]
-
     # Load the configuration for a model
-    if config.pretrained_model_path.lower().endswith('json'):
-        model_config = transformers.AutoConfig.from_pretrained(config.pretrained_model_path)
-        # vocab_size and type_vocab_size determine model embeddings row length
-        model_config.vocab_size = tokenizer.vocab_size; model_config.type_vocab_size = tokenizer.type_vocab_size
-        model_config.pad_token_id = tokenizer.convert_tokens_to_ids(tokenizer.pad_token)
-        model_config.n_layers = config.n_layers
-        model_config.n_heads = 6
-        model_config.dim = config.dim
-        model_config.hidden_dim = 2*config.dim
-        model_config.tied = config.tied
-        model_config.unit_sphere_constraint = config.unit_sphere_constraint
-        model_kwargs = {"attn_implementation": "flash_attention_2"} if config.use_flash_attn else dict()
-        model = Polygene._from_config(model_config, **model_kwargs)
+    model_config = transformers.AutoConfig.from_pretrained(config.model_config)
+    model_config.n_heads, model_config.hidden_dim = 6, 2*config.dim
+    model_kwargs = {"attn_implementation": "flash_attention_2"} if config.use_flash_attn else dict()
+    model_kwargs['tokenizer'] = tokenizer
+    model = Polygene._from_config(model_config, **model_kwargs)
 
-        def count_model_parameters(model):
-            print(f"{sum(parameter.numel() for name, parameter in model.named_parameters() if not 'embedding' in name) / 1_000_000:.2f}M")
-            print(f"{sum(parameter.numel() for name, parameter in model.named_parameters()) / 1_000_000:.2f}M")
-        count_model_parameters(model)
+    print("num params:", f"{sum(parameter.numel() for name, parameter in model.named_parameters()) / 1_000_000:.2f}M")
 
-    elif "checkpoint" in config.pretrained_model_path:
-        with open(config.pretrained_model_path + "../tokenizer.pkl", "rb") as f:
-            tokenizer = pickle.load(f)
-        tokenizer.flexible = True
-        tokenizer.neural_updates = {"token_values":[], "token_types": [], "token_value_str":[], "token_type_of_values":[]}
-        tokenizer.add_phenotype(config.obs_included_phenotypes)
-        model = Polygene.from_pretrained(config.pretrained_model_path,  attn_implementation="flash_attention_2") #torch_dtype=torch.bfloat16
-
-    data_collator = DataCollatorForPhenotypicMLM(
-        tokenizer=tokenizer,
-        phenotype_mask_prob=config.phenotype_mask_prob,
-        genotype_mask_prob=config.gene_mask_prob,
-        )
-    process_train_paths = np.random.permutation(process_train_paths).tolist()
-    train_dataset = IterableAnnDataset(process_train_paths, config, tokenizer)
+    data_collator = DataCollator(tokenizer=tokenizer)
+    train_dataset = IterableAnnDataset(np.random.permutation(config.train_data_paths).tolist(), config, tokenizer)
     eval_dataset = IterableAnnDataset(config.eval_data_paths, config, tokenizer)
 
     training_args = transformers.TrainingArguments(
         output_dir=config.output_dir,
-        overwrite_output_dir=True,  # saving tokenizer first
-        
-        logging_steps=200,
+        overwrite_output_dir=True,
+        logging_steps=400,
         logging_dir=config.output_dir,
         logging_first_step=True,
 
-        save_total_limit=config.num_saves,
+        save_total_limit=config.max_num_checkpoints,
         save_strategy="steps",
-        save_steps=config.save_steps,
+        save_steps=config.checkpoint_steps,
         run_name=config.output_dir.split('/')[-1],
         report_to=["wandb"],
         load_best_model_at_end=False,
@@ -92,10 +61,10 @@ if __name__ == "__main__":
         lr_scheduler_kwargs={"min_lr": 0.1*config.learning_rate}, 
         weight_decay=config.weight_decay,
 
-        num_train_epochs=config.num_train_epochs,
+        num_train_epochs=config.epochs,
 
-        per_device_train_batch_size=config.per_device_train_batch_size,
-        per_device_eval_batch_size=config.per_device_eval_batch_size,
+        per_device_train_batch_size=config.batch_size,
+        per_device_eval_batch_size=config.batch_size,
         dataloader_num_workers=config.dataloader_num_workers,
         accelerator_config={"dispatch_batches": False},
         dataloader_pin_memory=True,

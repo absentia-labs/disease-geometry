@@ -59,10 +59,14 @@ class Polygene(transformers.DistilBertPreTrainedModel):
     Similar to `DistilBertModel` but with `PositionlessEmbeddings`
     and allowing `token_type_ids` argument in `forward()`.
     """
-    def __init__(self, config: transformers.PretrainedConfig):
+    def __init__(self, config: transformers.PretrainedConfig, tokenizer: GeneTokenizer = None):
         super().__init__(config)
         self.mlm_loss_fct = nn.CrossEntropyLoss(label_smoothing=0)
 
+        # add this :    
+        # model_config.vocab_size = tokenizer.vocab_size; model_config.type_vocab_size = tokenizer.type_vocab_size
+        # model_config.pad_token_id = tokenizer.convert_tokens_to_ids(tokenizer.pad_token)
+        # add unit sphere and tied from tokenizer config
         if not hasattr(config, "tied"):
             self.config.tied = False
         if not hasattr(config, "head_hidden_layers"):

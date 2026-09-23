@@ -16,14 +16,14 @@ def collate_fn_wrapper(tokenizer:GeneTokenizer):
         Pads all examples in a batch to the same length, which is guaranteed to be a multiple of `pad_to_multiple_of`,
         if specified. Enforces strong assumptions about the examples; specifically, each example should take the form:
         {
-            "input_ids": torch.Tensor of size (seq_len,)  # TODO: verify sizes
+            "input_ids": torch.Tensor of size (seq_len,) 
             "token_type_ids": torch.Tensor of size (seq_len,)
             "attention_mask": torch.Tensor of size (seq_len,)
-            (and optionally) "labels": torch.Tensor of size (1,)
+            (and optionally) "labels": torch.Tensor of size (len,)
         }
         """
         all_keys = examples[0].keys()  # assuming all examples have the same keys, is verified later
-        assert all(key in all_keys for key in SEQ_KEYS)  # TODO: create attention_mask if missing
+        assert all(key in all_keys for key in SEQ_KEYS) 
 
         # `max_length` is the length of the longest sequence in the batch, or at most `self.tokenizer.config.max_length`
         max_length = max(len(example["input_ids"]) for example in examples)
@@ -36,7 +36,7 @@ def collate_fn_wrapper(tokenizer:GeneTokenizer):
                     if key == "input_ids":  # add `pad_token`s
                         tensor = torch.cat([tensor, torch.full(
                             [max_length - len(tensor)],
-                            fill_value=tokenizer.convert_tokens_to_ids(tokenizer.pad_token),  # TODO: cache
+                            fill_value=tokenizer.convert_tokens_to_ids(tokenizer.pad_token),
                             dtype=torch.long,
                             device=tensor.device
                         )])
@@ -56,7 +56,7 @@ def collate_fn_wrapper(tokenizer:GeneTokenizer):
     return collate_fn
 
 import numpy as np
-def torch_mask_tokens(batch, tokenizer: GeneTokenizer, phenotype_mask_prob, genotype_mask_prob, rng=None):
+def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
     """
     Modified version of `DataCollatorForLanguageModeling.torch_mask_tokens`
 
@@ -68,46 +68,34 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer, phenotype_mask_prob, geno
         For each sequence in a batch, we randomly swap expressed genes with not expressed ones with (1 / 2*(tokenizer.num_bins + 1)) probability.
     """
 
-    batch["labels"] = torch.full_like(batch["input_ids"], -100, dtype=torch.long)
     batch["labels"] = batch["input_ids"].clone() # reconstruct input mode
-    phenotypic_tokens_mask = tokenizer.get_phenotypic_tokens_mask(batch["token_type_ids"]) & (batch["input_ids"] != tokenizer.convert_tokens_to_ids(tokenizer.mask_token))
-    gene_tokens_mask = tokenizer.get_gene_tokens_mask(batch["token_type_ids"])
-
     phenotype_mask_prob, genotype_mask_prob = np.random.uniform(0, 1, size=2)
-    # Phenotype MLM
+
+    #phenotype masking
+    phenotypic_tokens_mask = tokenizer.get_phenotypic_tokens_mask(batch["token_type_ids"]) & (batch["input_ids"] != tokenizer.convert_tokens_to_ids(tokenizer.mask_token))
     if phenotype_mask_prob > 0:
         phenotype_prob_matrix = torch.zeros(batch["labels"].shape).masked_fill(phenotypic_tokens_mask, value=phenotype_mask_prob)
-        phenotype_masked_indices = torch.bernoulli(phenotype_prob_matrix, generator=rng).bool()
-        batch["labels"][phenotype_masked_indices] = batch["input_ids"][phenotype_masked_indices]
+        phenotype_masked_indices = torch.bernoulli(phenotype_prob_matrix).bool()
         batch["input_ids"][phenotype_masked_indices] = tokenizer.convert_tokens_to_ids(tokenizer.mask_token)
 
-    # Gene MLM
+        # implements a 10% random labeling of unmasked phenotypes, so our model doesn't blindly trust given phenotypes
+        unmasked_phenotypes = phenotypic_tokens_mask & ~phenotype_masked_indices
+        random_unmasked_indices = unmasked_phenotypes & torch.bernoulli(torch.full(batch["labels"].shape, 0.25)).bool()
+        random_tokens = [tokenizer.convert_tokens_to_ids(np.random.choice(tokenizer.phenotype_vocabulary[tokenizer.phenotype_types[idx - 1]]))
+                          for idx in batch["token_type_ids"][random_unmasked_indices].tolist()]
+        batch["input_ids"][random_unmasked_indices] = torch.tensor(random_tokens, dtype=batch["input_ids"].dtype)
+
+    #gene masking
+    gene_tokens_mask = tokenizer.get_gene_tokens_mask(batch["token_type_ids"])
     if genotype_mask_prob > 0:
         gene_prob_matrix = torch.zeros(batch["input_ids"].shape).masked_fill(gene_tokens_mask, value=genotype_mask_prob)
-        gene_masked_indices = torch.bernoulli(gene_prob_matrix, generator=rng).bool()
-        batch["labels"][gene_masked_indices] = batch["input_ids"][gene_masked_indices]
+        gene_masked_indices = torch.bernoulli(gene_prob_matrix).bool()
         batch["input_ids"][gene_masked_indices] = tokenizer.convert_tokens_to_ids(tokenizer.mask_token)
-
-    
-        # Replacing 1 / (num_bins + 1) with a random not expressed token, so that bin_0 is a label sometimes
-        #if tokenizer.config.sparse:
-        #    rand_swap_prob = 1 / (2*(tokenizer.num_bins + 1))
-        #    rand_swapped_indices = torch.bernoulli(gene_masked_indices.float() * rand_swap_prob, generator=rng).bool()
-        #    for batch_idx in range(len(batch["input_ids"])):
-        #        not_expr_genes = torch.ones(tokenizer.config.num_top_genes)
-        #        not_expr_genes.scatter_(0, batch["token_type_ids"][batch_idx][gene_tokens_mask[batch_idx]] - tokenizer.gene_token_type_offset, torch.zeros_like(not_expr_genes))
-        #        num_samples = rand_swapped_indices[batch_idx].long().sum().item()
-        #        if num_samples > 0:
-        #            rand_not_expr_gene_indices = torch.multinomial(not_expr_genes, num_samples, replacement=False)
-        #            batch["labels"][batch_idx][rand_swapped_indices[batch_idx]] = tokenizer.convert_tokens_to_ids("bin_0")
-        #            batch["token_type_ids"][batch_idx][rand_swapped_indices[batch_idx]] = rand_not_expr_gene_indices + tokenizer.gene_token_type_offset
 
 
 @dataclass
-class DataCollatorForPhenotypicMLM(DataCollatorForLanguageModeling):
+class DataCollator(DataCollatorForLanguageModeling):
     tokenizer: GeneTokenizer
-    genotype_mask_prob: float = 0.
-    phenotype_mask_prob: float = 0.
 
     def torch_call(self, examples: List[Dict[str, Any]]) -> Dict[str, torch.Tensor]:
         """
@@ -117,10 +105,6 @@ class DataCollatorForPhenotypicMLM(DataCollatorForLanguageModeling):
         assert isinstance(examples[0], dict)
         batch = collate_fn_wrapper(self.tokenizer)(examples)
 
-        torch_mask_tokens(batch, self.tokenizer, self.phenotype_mask_prob, self.genotype_mask_prob)
+        torch_mask_tokens(batch, self.tokenizer)
 
-        batch['neural_updates'] = self.tokenizer.neural_updates.copy()
-        self.tokenizer.neural_updates = {"token_values":[], "token_types": [],
-                                        "token_value_str":[], "token_type_of_values":[]}
-        batch['tokenizer'] = self.tokenizer
         return batch

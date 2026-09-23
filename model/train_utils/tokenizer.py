@@ -1,7 +1,5 @@
-import re
 import json
 import torch
-import unicodedata 
 import numpy as np
 import scipy.sparse
 from disease_geometry.model.config import Config
@@ -69,7 +67,8 @@ class GeneTokenizer:
         token_type_ids = []
 
         # e.g. [AGE_TOKEN] [CELL_TOKEN] ... [TISSUE_TOKEN] # no special treatment for unknown cell type mapping to "native cell"
-        token_value_ids.extend([cell.obs[phenotype_type].item() if phenotype_type in cell.obs.columns else self.mask_token for phenotype_type in self.phenotype_types])
+        # the split deals with comobordity, the label rewards are different
+        token_value_ids.extend([cell.obs[phenotype_type].item().split(' || ')[0] if phenotype_type in cell.obs.columns else self.mask_token for phenotype_type in self.phenotype_types])
         
         # Distinct token_type_id for each phenotype token
         token_type_ids.extend([1 + self.phenotype_types.index(phenotype_type) for phenotype_type in self.phenotype_types])

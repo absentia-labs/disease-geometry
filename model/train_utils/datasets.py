@@ -1,12 +1,9 @@
-import json
-
-import accelerate
-import numpy as np
 import scipy
 import torch
+import numpy as np
 
 from .tokenizer import GeneTokenizer
-from erelab.polygene.configs import BaseConfig
+from disease_geometry.model.config import Config
 from anndata import read_h5ad
 
 
@@ -23,7 +20,7 @@ class IterableAnnDataset(torch.utils.data.IterableDataset):
     This is an IterableDataset, so it cannot be shuffled by Trainer. The __iter__() function currently
     does not allow shuffling, but shuffling within a shard could be implemented.
     """
-    def __init__(self, filenames: list[str], config: BaseConfig, tokenizer: GeneTokenizer):
+    def __init__(self, filenames: list[str], config: Config, tokenizer: GeneTokenizer):
         """
         Args:
             filenames: paths to h5ad files
@@ -79,30 +76,12 @@ class IterableAnnDataset(torch.utils.data.IterableDataset):
         if not scipy.sparse.issparse(adata.X):
             raise NotImplementedError
 
-        # could iterate on shuffled permutation instead, but remember https://github.com/huggingface/transformers/blob/19e5ed736611227b004c6f55679ce3536db3c28d/src/transformers/trainer_pt_utils.py#L705
-        cells_to_exclude = [
-            ("Lewy body dementia", "astrocyte"),
-            ("glioblastoma", "microglial cell"),
-            ("non-small cell lung carcinoma", "B cell"),
-            ("myocardial infarction", "cardiac endothelial cell"),
-        ]
-        # Can we predict with: vector arithmetic scRNA 
-        # Hallucinating with the model
-        # Vector Arithmetic in embedding space 
-        # Parallel Transport of Vector Arithmetic 
-
-        # Information Geometry part
-        # 
         for cell in adata:
             input_ids, token_type_ids, labels = self.tokenizer(cell)
 
-            disease_index = self.tokenizer.phenotypic_types.index("disease")
-            cell_type_index = self.tokenizer.phenotypic_types.index("cell_type")
-            disease_value = labels[disease_index]
-            cell_type_value = labels[cell_type_index]
-            if (disease_value, cell_type_value) in cells_to_exclude:
-                continue
-            
+            # exclude something here
+            disease, cell_type = labels[self.tokenizer.phenotypic_types.index("disease")], labels[self.tokenizer.phenotypic_types.index("cell_type")]
+
             cell_data = {
                 "input_ids": input_ids,
                 "token_type_ids": token_type_ids,
