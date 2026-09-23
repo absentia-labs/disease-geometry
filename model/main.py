@@ -9,16 +9,11 @@ import wandb, accelerate, transformers
 from disease_geometry.model.config import parse_args, set_seed
 from disease_geometry.model.architecture.model import Polygene
 from disease_geometry.model.train_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
-from disease_geometry.model.train_utils import DataCollatorForPhenotypicMLM, GeneTokenizer, IterableAnnDataset
+from disease_geometry.model.train_utils import GeneTokenizer, DataCollatorForPhenotypicMLM, IterableAnnDataset
 
 
 if __name__ == "__main__":
     config = parse_args()
-
-    config.donor_covariates_path
-
-
-    raise
     set_seed(config.seed)
     distributed_state = accelerate.PartialState()
 

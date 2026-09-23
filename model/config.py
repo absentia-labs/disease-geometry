@@ -14,15 +14,16 @@ class Config:
     seed:int
     output_dir: str
     vocab_path: str
-    donor_covariates_path: str
 
     shard_size: int
-    data_paths: list[str]
+    eval_data_path: list[str]
+    train_data_paths: list[str]
 
     gene_biotype: str
     included_phenotypes: list[str]
     gene_expression_bins: list[float]
     num_top_genes_included: int
+    coarse_age: bool # to include if we want to predict a coarsified age phenotype with 5 year bins
 
     max_sequence_length: int
 
@@ -53,7 +54,8 @@ class Config:
     dataloader_num_workers: int
 
     def __post_init__(self):
-        self.data_paths = [path for paths in self.data_paths for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
+        self.train_data_paths = [path for paths in self.train_data_paths for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
+        self.eval_data_paths = [path for paths in self.eval_data_paths for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
 
 
 def parse_args(args: list[str] = None) -> Config:
@@ -69,17 +71,18 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--seed", type=int, help="seed to set all random generators to", default=42)
     parser.add_argument("--output_dir", type=str, required=True)
     parser.add_argument("--vocab_path", type=str, default="disease_geometry/model/vocab/", help="path vocabulary helper JSON files")
-    parser.add_argument("--donor_covariates_file_path", type=str, required=True, help="Path to the donor covariates produced by the metadata counts, used for the train/test donor split.")
 
     parser.add_argument("--shard_size", default=10000, type=int, help="The number of observations in each AnnData shard.")
-    parser.add_argument("--data_paths", nargs="+", type=str, required=True, help="One or more (possibly `braceexpand`-able) paths to h5ad file(s).")
+    parser.add_argument("--train_data_path", nargs="+", type=str, required=True, help="One or more (possibly `braceexpand`-able) paths to h5ad file(s).")
+    parser.add_argument("--eval_data_path", nargs="+", type=str, required=True, help="One or more (possibly `braceexpand`-able) paths to h5ad file(s).")
 
     parser.add_argument("--gene_biotype", type=str, default="protein_coding", help="The gene biotype to restrict the vocabulary to.")
     parser.add_argument("--included_phenotypes", nargs="*", type=str, help="The phenotypes to include in the model input from the anndata")
     parser.add_argument("--gene_expression_bins", nargs="+", type=float,
                         help="Provided `n` edges, will partition the gene expression values into `n + 1` bins, these edges are shared across all genes.",
-                        default=[0.5, 1, 2, 3, 4, 5, 6, 7, 8])
+                        default=[0, 1, 2, 3, 4, 5, 6])
     parser.add_argument("--num_top_genes_included", type=int, default=int(1e5), help="The number of highest variable genes to use.")
+    parser.add_argument("--coarse_age", action="store_true", help="coarsify development stage to 5 year bins")
 
     parser.add_argument("--max_sequence_length", type=int, default=2000, help="The maximum sequence length for the transformer.")
 
@@ -95,7 +98,6 @@ def parse_args(args: list[str] = None) -> Config:
     #parser.add_argument("--monitor_collapse", action="store_true")
 
     # training dynamics
-    parser.add_argument("--train_test_split", type=float, default=0.7, help="The fraction of donors assigned to the train split.")
     parser.add_argument("--epochs", type=int, required=True)
     parser.add_argument("--batch_size", type=int, required=True)
     parser.add_argument("--learning_rate", type=float, required=True)
