@@ -1,4 +1,3 @@
-import scipy
 import torch
 import numpy as np
 
@@ -40,11 +39,11 @@ class IterableAnnDataset(torch.utils.data.IterableDataset):
     def __iter__(self):
         """ Generates a dictionary for each example. """
         worker_info = torch.utils.data.get_worker_info()
-        if worker_info is None:  # single worker, this case might be included in the multi-worker code already?
+        if worker_info is None:
             for i, byte_filename in enumerate(self.byte_filenames):
                 yield from self._single_shard_generator(byte_filename)
         elif worker_info.id >= len(self.byte_filenames):
-            print(f"Warning: More workers than shards, worker {worker_info.id} is idle.")  # TODO: logger
+            print(f"Warning: More workers than shards, worker {worker_info.id} is idle.") 
         else:
             # Divide the shards across workers. Might not be evenly balanced right now.
             worker_shard_inds = []
@@ -73,8 +72,6 @@ class IterableAnnDataset(torch.utils.data.IterableDataset):
         # not sure if this is that helpful since X is still sparse
         # also might use too much memory if there are many workers?
         adata = adata.to_memory()
-        if not scipy.sparse.issparse(adata.X):
-            raise NotImplementedError
 
         for cell in adata:
             input_ids, token_type_ids, labels = self.tokenizer(cell)
