@@ -1,38 +1,31 @@
 cd ..
 CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_precision=bf16 --num_processes=1 \
 --num_machines 1 --dynamo_backend no \
--m polygene.main \
---pretrained_model_path 'polygene/model/polygene_architecture.json' \
---eval_data_paths 'data/test_cxg.h5ad' \
---shard_size 10000 \
---max_length 2007 \
---num_top_genes 58604 \
---vocab_path 'polygene/data_utils/vocab/cxg_phenotypic_tokens_map.json' \
---obs_included_phenotypes disease tissue cell_type sex development_stage assay \
---per_device_eval_batch_size 32 \
---dataloader_num_workers 8 \
---output_dir '/media/lleger/LaCie/mit/runs/polygene_unit_sphere' \
---sparse \
+-m disease_geometry.model.main \
 --seed 3 \
+--output_dir '/home/lleger/Documents/weights/polygene' \
+--vocab_path 'disease_geometry/model/vocab/' \
+--shard_size 10_000 \
+--train_data_paths 'primary_train/cxg_chunk{00000..05517}.h5ad' \
+--eval_data_paths 'primary_eval/cxg_eval.h5ad' \
+--gene_biotype 'protein_coding' \
+--included_phenotypes disease tissue cell_type sex development_stage assay \
+--num_top_genes 20_000 \
+--coarse_age \
+--max_sequence_length 1000 \
+--model_config 'disease_geometry/model/architecture/polygene.json' \
+--dim 192 \
+--n_layers 6 \
+--sparse \
 --tied \
 --unit_sphere_constraint \
---n_layers 6 \
---dim 240 \
---use_flash_attn \
-mlm \
---gene_mask_prob 0.5 \
---phenotype_mask_prob 0.75 \
---train_data_paths '/media/rohola/ssd_storage/primary/cxg_chunk{0..2502}.h5ad' \
---per_device_train_batch_size 32 \
+--epochs 2 \
+--batch_size 32 \
 --learning_rate 1e-4 \
 --weight_decay 5e-2 \
---warmup_ratio 0.05 \
---num_train_epochs 2 \
---eval_steps 100000 \
---save_steps 100000
-
-# the first 2503 shards is ~70% of dataset, maximum number of shards is 3574,
-
-# max_length 2007 = 1 cls token + 6 phenotypes + 2000 (expressed if sparse) HVG-genes 
-
-# 0.1 gene mask prob ~ 200 genes dont want to stuff phenotype learning signal too much
+--eval_steps 100_000 \
+--checkpoint_steps 100_000 \
+--max_num_checkpoints 500 \
+--best_metric overall_F1 \
+--use_flash_attn \
+--dataloader_num_workers 8 \

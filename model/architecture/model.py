@@ -41,9 +41,7 @@ class PositionlessEmbeddings(nn.Module):
         self,
         input_ids: Optional[torch.LongTensor] = None,
         token_type_ids: Optional[torch.LongTensor] = None,
-        inputs_embeds: Optional[torch.FloatTensor] = None,
     ) -> torch.Tensor:
-        if inputs_embeds is not None: return inputs_embeds
         inputs_embeds = self.token_value_embeddings(input_ids)
         token_type_embeddings = self.token_type_embeddings(token_type_ids)
 
@@ -54,6 +52,7 @@ class PositionlessEmbeddings(nn.Module):
         return embeddings
     
 
+# TODO regress heads and genes on specific token value matrices. 
 class Polygene(transformers.DistilBertPreTrainedModel):
     """
     Similar to `DistilBertModel` but with `PositionlessEmbeddings`
@@ -62,21 +61,13 @@ class Polygene(transformers.DistilBertPreTrainedModel):
     def __init__(self, config: transformers.PretrainedConfig, tokenizer: GeneTokenizer = None):
         super().__init__(config)
         self.mlm_loss_fct = nn.CrossEntropyLoss(label_smoothing=0)
-
+        self.tokenizer = tokenizer
         # add this :    
         # model_config.vocab_size = tokenizer.vocab_size; model_config.type_vocab_size = tokenizer.type_vocab_size
         # model_config.pad_token_id = tokenizer.convert_tokens_to_ids(tokenizer.pad_token)
         # add unit sphere and tied from tokenizer config
-        if not hasattr(config, "tied"):
-            self.config.tied = False
-        if not hasattr(config, "head_hidden_layers"):
-            self.config.head_hidden_layers = 1
-        if not hasattr(config, "unit_sphere_constraint"):
-            self.config.unit_sphere_constraint = False
-        if not hasattr(config, "updates_memory") or config.updates_memory is None: # Load in the checkpoint version
-            config.updates_memory = { "token_values": [], "token_value_str": [], "token_type_of_values": [],}
         
-        self.embeddings = PositionlessEmbeddings(config)  # changed to `PositionlessEmbeddings`
+        self.embeddings = PositionlessEmbeddings(config)
         self.transformer = transformers.models.distilbert.modeling_distilbert.Transformer(config) # Encoder
         self._use_flash_attention_2 = config._attn_implementation == "flash_attention_2"
         
@@ -105,8 +96,6 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         output_hidden_states: Optional[bool] = None,
         return_dict: Optional[bool] = None,
         token_type_ids: Optional[torch.Tensor] = None,
-        neural_updates: Optional[dict] = None,
-        tokenizer: Optional[GeneTokenizer] = None,
     ) -> Union[MaskedLMOutput, Tuple[torch.Tensor, ...]]:
         r"""
         labels (`torch.LongTensor` of shape `(batch_size, sequence_length)`, *optional*):
@@ -117,17 +106,9 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         output_attentions = output_attentions if output_attentions is not None else self.config.output_attentions
         output_hidden_states = (output_hidden_states if output_hidden_states is not None else self.config.output_hidden_states)
         return_dict = return_dict if return_dict is not None else self.config.use_return_dict
-        head_mask = self.get_head_mask(head_mask, self.config.num_hidden_layers) # Prepare head mask if needed
+        head_mask = self.get_head_mask(head_mask, self.config.num_hidden_layers)
 
-        if self.training and any(neural_updates[n] for n in neural_updates): self.update_network(neural_updates, input_ids, tokenizer)
-        if not self.training and tokenizer is not None and tokenizer.vocab_size < self.config.vocab_size:
-            tokenizer.sync(self.config.updates_memory, num=self.config.vocab_size - len(self.config.updates_memory['token_value_str']))
-
-        embeddings = self.embeddings( # (B, S, D)
-            input_ids=input_ids,
-            token_type_ids=token_type_ids, 
-            inputs_embeds=inputs_embeds
-        )  if inputs_embeds is None else inputs_embeds
+        embeddings = self.embeddings(input_ids, token_type_ids, inputs_embeds) if inputs_embeds is None else inputs_embeds
          
         distilbert_output = self.transformer(
             x=embeddings,

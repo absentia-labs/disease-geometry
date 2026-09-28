@@ -43,9 +43,9 @@ class Config:
     learning_rate: float
     weight_decay: float
     warmup_ratio: float
-
-    gene_mask_probability: float
-    phenotype_mask_probability: float
+ 
+    #gene_mask_probability: float
+    #phenotype_mask_probability: float
 
     eval_steps: int # number of steps before doing an eval
     checkpoint_steps: int
@@ -90,7 +90,7 @@ def parse_args(args: list[str] = None) -> Config:
 
     # model parameters and options
     parser.add_argument("--model_config", type=str, help="path to model_config", default="disease_geometry/model/architecture/polygene.json")
-    parser.add_argument("--dim", type=int, help="the hidden dimension of the transformer", default=42)
+    parser.add_argument("--dim", type=int, help="the hidden dimension of the transformer", default=240)
     parser.add_argument("--n_layers", type=int, help="the number of transformer layers", default=42)
 
     parser.add_argument("--sparse", action="store_true", help="drop 0 expression genes or always have top max length highly variable genes in order")
@@ -107,8 +107,9 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--weight_decay", type=float, required=True)
     parser.add_argument("--warmup_ratio", default=0.0, type=float)
 
-    parser.add_argument("--gene_mask_probability", type=float, required=True, help="The probability a gene token will be masked.")
-    parser.add_argument("--phenotype_mask_probability", type=float, required=True, help="The probability a phenotype token will be masked.")
+    # unused for now because random probability for every batch
+    #parser.add_argument("--gene_mask_probability", type=float, required=True, help="The probability a gene token will be masked.")
+    #parser.add_argument("--phenotype_mask_probability", type=float, required=True, help="The probability a phenotype token will be masked.")
 
     parser.add_argument("--eval_steps", type=int, required=True)
     parser.add_argument("--checkpoint_steps", type=int, required=True)

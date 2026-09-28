@@ -60,12 +60,8 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
     """
     Modified version of `DataCollatorForLanguageModeling.torch_mask_tokens`
 
-    Masking strategy for phenotype tokens:
-        We mask phenotype tokens randomly with `phenotype_mask_prob`.
-    
-    Masking strategy for gene tokens:
-        We mask gene tokens randomly with `gene_mask_prob`.
-        For each sequence in a batch, we randomly swap expressed genes with not expressed ones with (1 / 2*(tokenizer.num_bins + 1)) probability.
+    Masking strategy:
+        We mask tokens randomly with uniform coverage
     """
 
     batch["labels"] = batch["input_ids"].clone() # reconstruct input mode
@@ -80,7 +76,7 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
 
         # implements a 10% random labeling of unmasked phenotypes, so our model doesn't blindly trust given phenotypes
         unmasked_phenotypes = phenotypic_tokens_mask & ~phenotype_masked_indices
-        random_unmasked_indices = unmasked_phenotypes & torch.bernoulli(torch.full(batch["labels"].shape, 0.25)).bool()
+        random_unmasked_indices = unmasked_phenotypes & torch.bernoulli(torch.full(batch["labels"].shape, 0.1)).bool()
         random_tokens = [tokenizer.convert_tokens_to_ids(np.random.choice(tokenizer.phenotype_vocabulary[tokenizer.phenotype_types[idx - 1]]))
                           for idx in batch["token_type_ids"][random_unmasked_indices].tolist()]
         batch["input_ids"][random_unmasked_indices] = torch.tensor(random_tokens, dtype=batch["input_ids"].dtype)

@@ -37,10 +37,6 @@ class ShardedTrainer(transformers.Trainer):
         Assumes that `self.train_dataset` has already been filtered to the relevant shards for this process.
         In this case, we can directly wrap self.train_dataset in a DataLoader without considering distributed loading.
         """
-        assert not self.args.dispatch_batches
-        if self.train_dataset is None:
-            raise ValueError("Trainer: training requires a train_dataset.")
-
         train_dataset = self.train_dataset
         data_collator = self.data_collator
         if transformers.is_datasets_available() and isinstance(train_dataset, datasets.Dataset):
@@ -62,13 +58,7 @@ class ShardedTrainer(transformers.Trainer):
         return DataLoader(train_dataset, **dataloader_params)
 
     def get_eval_dataloader(self, eval_dataset: Optional[Dataset] = None) -> DataLoader:
-        """
-        copied from train dataloader 
-        """
-        if eval_dataset is None and self.eval_dataset is None:
-            raise ValueError("Trainer: evaluation requires an eval_dataset.")
-        eval_dataset = eval_dataset if eval_dataset is not None else self.eval_dataset
-
+        eval_dataset = self.eval_dataset
         data_collator = self.data_collator
         if transformers.is_datasets_available() and isinstance(eval_dataset, datasets.Dataset):
             eval_dataset = self._remove_unused_columns(eval_dataset, description="evaluation")
@@ -78,11 +68,10 @@ class ShardedTrainer(transformers.Trainer):
         dataloader_params = {
             "batch_size": self.args.eval_batch_size,
             "collate_fn": data_collator,
-            "num_workers": 1, #self.args.dataloader_num_workers,
+            "num_workers": 1, 
             "pin_memory": self.args.dataloader_pin_memory,
             "persistent_workers": self.args.dataloader_persistent_workers,
-            "shuffle": False,
-            "drop_last": False,
+            "shuffle": False, "drop_last": False,
         }
         return DataLoader(eval_dataset, **dataloader_params)
 
@@ -119,9 +108,9 @@ class ShardedTrainer(transformers.Trainer):
             - p (EvalPrediction): An object containing the predictions and labels.
 
         Returns:
-            - dict: A dictionary containing the accuracy under the key 'accuracy'.
+            - dict: A dictionary containing performance metrics of model inference on held out data.
         """
-        self.tokenizer.sync(self.model.config.updates_memory, num=self.model.config.vocab_size - len(self.model.config.updates_memory['token_value_str']))
+        # TODO : reconstruction loss, gene expression loss + 
         metrics = {}
 
         # Extract predictions and labels from the EvalPrediction object
@@ -158,9 +147,6 @@ class ShardedTrainer(transformers.Trainer):
         We currently only need the top predicted class instead of all the logits,
         so this preprocessing saves significant memory.
         """
-        if isinstance(logits, tuple):
-            # should not happen for `GeneBert` variants, but other models may have extra tensors like `past_key_values`
-            logits = logits[0]
 
         return logits.argmax(dim=-1) 
     

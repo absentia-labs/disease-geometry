@@ -28,11 +28,12 @@ if __name__ == "__main__":
 
     # Load the configuration for a model
     model_config = transformers.AutoConfig.from_pretrained(config.model_config)
-    model_config.n_heads, model_config.hidden_dim = 6, 2*config.dim
+    model_config.n_layers, model_config.dim, model_config.n_heads, model_config.hidden_dim = config.n_layers, config.dim, 6, 2*config.dim
     model_kwargs = {"attn_implementation": "flash_attention_2"} if config.use_flash_attn else dict()
     model_kwargs['tokenizer'] = tokenizer
     model = Polygene._from_config(model_config, **model_kwargs)
 
+    print("model (layers, dim, heads, hidden_dim):", (model_config.n_layers, model_config.dim, model_config.n_heads, model_config.hidden_dim))
     print("num params:", f"{sum(parameter.numel() for name, parameter in model.named_parameters()) / 1_000_000:.2f}M")
 
     data_collator = DataCollator(tokenizer=tokenizer)
