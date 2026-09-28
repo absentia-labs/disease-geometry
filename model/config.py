@@ -17,7 +17,7 @@ class Config:
 
     shard_size: int
     eval_data_path: list[str]
-    train_data_paths: list[str]
+    train_data_path: list[str]
 
     gene_biotype: str
     included_phenotypes: list[str]
@@ -37,7 +37,6 @@ class Config:
     unit_sphere_constraint: bool # embeddings mapped onto hypersphere
 
     # training dynamics
-    train_test_split: float
     epochs: int
     batch_size: int
     learning_rate: float
@@ -56,8 +55,8 @@ class Config:
     dataloader_num_workers: int
 
     def __post_init__(self):
-        self.train_data_paths = [path for paths in self.train_data_paths for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
-        self.eval_data_paths = [path for paths in self.eval_data_paths for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
+        self.train_data_path = [path for paths in self.train_data_path for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
+        self.eval_data_path = [path for paths in self.eval_data_path for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
 
 
 def parse_args(args: list[str] = None) -> Config:

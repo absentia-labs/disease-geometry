@@ -77,7 +77,7 @@ class IterableAnnDataset(torch.utils.data.IterableDataset):
             input_ids, token_type_ids, labels = self.tokenizer(cell)
 
             # exclude something here
-            disease, cell_type = labels[self.tokenizer.phenotypic_types.index("disease")], labels[self.tokenizer.phenotypic_types.index("cell_type")]
+            disease, cell_type = labels[self.tokenizer.phenotype_types.index("disease")], labels[self.tokenizer.phenotype_types.index("cell_type")]
 
             cell_data = {
                 "input_ids": input_ids,

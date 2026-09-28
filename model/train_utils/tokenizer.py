@@ -1,6 +1,6 @@
 import json
 import torch
-import torch.functional as F
+import torch.nn.functional as F
 import numpy as np
 import scipy.sparse
 from disease_geometry.model.config import Config
@@ -29,14 +29,16 @@ class GeneTokenizer:
         self.hvg = list(json.load(open(config.vocab_path + "hvg.json")).keys()) #self.gene_type_id_map
         self.biotype = json.load(open(config.vocab_path + "ensembl_to_biotype.json")) #self.gene_type_id_map
 
-        if self.config.gene_biotype: self.hvg = [ensembl for ensembl in self.hvg if self.biotype[ensembl] == self.config.gene_biotype] 
-
-        self.age_bins = np.linspace(0, 100, num=21, dtype=int) #TODO: make modulable
-        if self.config.coarse_age:
-            self.phenotype_vocabulary['development_stage'] = [self.coarsify_age(label) for label in self.phenotype_vocabulary['development_stage']]
+        if self.config.gene_biotype: self.hvg = [ensembl for ensembl in self.hvg if self.biotype.get(ensembl, "unknown") == self.config.gene_biotype] 
 
         self.flattened_tokens = ["[mask]", "[pad]"]  # special tokens
         self.mask_token, self.pad_token = self.flattened_tokens
+
+        self.age_bins = np.linspace(0, 100, num=21, dtype=int) #TODO: make modulable
+        if self.config.coarse_age:
+            # a bit clunky -- needs better unknown handling
+            self.phenotype_vocabulary['development_stage'] = [self.coarsify_age(label) for label in self.phenotype_vocabulary['development_stage'] if self.coarsify_age(label) != self.mask_token] 
+
 
         # sort for consistency, so that all tokenizers initialized on identical vocab have the same `token_to_id_map`
 
@@ -66,7 +68,7 @@ class GeneTokenizer:
         Returns:
             (input_ids, token_type_ids)
         """
-        cell = cell[:, self.hvg][:self.config.num_top_genes_included]
+        cell = cell[:, self.hvg][:, :self.config.num_top_genes_included]
 
         token_value_ids = []  # Will have special tokens, phenotypic tokens, and gene expression tokens
         token_type_ids = []
@@ -82,11 +84,13 @@ class GeneTokenizer:
 
         # e.g. gene0 gene100 ... gene57991
         expression_ids, gene_ids = self._bin_genes(cell.X, self.config.sparse)
-
         token_value_ids.extend(_prepend_bin(expression_ids))
         token_type_ids.extend(self.gene_token_type_offset + gene_ids)
 
-        token_value_ids, token_type_ids = token_value_ids[:self.config.max_sequence_length], token_type_ids[:self.config.max_length]
+        token_value_ids, token_type_ids = token_value_ids[:self.config.max_sequence_length], token_type_ids[:self.config.max_sequence_length]
+
+
+        if self.config.coarse_age: token_value_ids[self.phenotype_types.index('development_stage')] = self.coarsify_age(token_value_ids[self.phenotype_types.index('development_stage')])
 
         labels = token_value_ids[:]
         return (torch.LongTensor(self.convert_tokens_to_ids(token_value_ids)), torch.LongTensor(token_type_ids), labels)
@@ -109,17 +113,18 @@ class GeneTokenizer:
             gene_expression = sparse_expr_arr.toarray()[0] 
             gene_ids = np.arange(gene_expression.shape[0])
 
-        gene_expression_ids = np.clip(np.digitize(gene_expression, self.config.gene_expression_bins, right=False)-1, a_min=0, a_max=len(self.config.gene_expression_bins-1)) 
+        gene_expression_ids = np.clip(np.digitize(gene_expression, self.config.gene_expression_bins, right=False)-1, a_min=0, a_max=len(self.config.gene_expression_bins)-1) 
         return gene_expression_ids, gene_ids
 
     def coarsify_age(self, development_stage: str, ):
+        if not development_stage in self.age_map: return self.mask_token
         numerical = self.age_map[development_stage]
         bin = np.clip(np.digitize(numerical, self.age_bins)-1, a_min=0, a_max=len(self.age_bins))
         return str([5*bin, 5*(bin+1)])
 
     def process_ontology(self, labels: torch.Tensor) -> torch.Tensor:
         targets = F.one_hot(labels, self.vocab_size).bool()
-        for i, phenotype_type in enumerate(self.phenotype_types):
+        for i, phenotype_type in enumerate(list(self.coarse_ontology_map.keys())):
             coarse_map = self.coarse_ontology_map[phenotype_type]
             for row, label_id in enumerate(labels[:, i].tolist()):
                 if label_id in coarse_map:

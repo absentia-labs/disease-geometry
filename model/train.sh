@@ -1,4 +1,4 @@
-cd ..
+cd ../../
 CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_precision=bf16 --num_processes=1 \
 --num_machines 1 --dynamo_backend no \
 -m disease_geometry.model.main \
@@ -6,8 +6,8 @@ CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_
 --output_dir '/home/lleger/Documents/weights/polygene' \
 --vocab_path 'disease_geometry/model/vocab/' \
 --shard_size 10_000 \
---train_data_paths 'primary_train/cxg_chunk{00000..05517}.h5ad' \
---eval_data_paths 'primary_eval/cxg_eval.h5ad' \
+--train_data_path '/home/lleger/Documents/primary_train/cxg_chunk{00000..05517}.h5ad' \
+--eval_data_path '/home/lleger/Documents/primary_eval/cxg_eval.h5ad' \
 --gene_biotype 'protein_coding' \
 --included_phenotypes disease tissue cell_type sex development_stage assay \
 --num_top_genes 20_000 \
@@ -20,7 +20,7 @@ CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_
 --tied \
 --unit_sphere_constraint \
 --epochs 2 \
---batch_size 32 \
+--batch_size 64 \
 --learning_rate 1e-4 \
 --weight_decay 5e-2 \
 --eval_steps 100_000 \

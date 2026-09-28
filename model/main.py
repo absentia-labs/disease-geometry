@@ -18,7 +18,7 @@ if __name__ == "__main__":
     distributed_state = accelerate.PartialState()
 
     tokenizer = GeneTokenizer(config)
-    np.random.shuffle(config.train_data_paths)
+    np.random.shuffle(config.train_data_path)
     
     os.environ.update({ "WANDB_PROJECT": "Curvature", "WANDB_LOG_MODEL": "false",})
     print(config.output_dir)
@@ -37,8 +37,8 @@ if __name__ == "__main__":
     print("num params:", f"{sum(parameter.numel() for name, parameter in model.named_parameters()) / 1_000_000:.2f}M")
 
     data_collator = DataCollator(tokenizer=tokenizer)
-    train_dataset = IterableAnnDataset(np.random.permutation(config.train_data_paths).tolist(), config, tokenizer)
-    eval_dataset = IterableAnnDataset(config.eval_data_paths, config, tokenizer)
+    train_dataset = IterableAnnDataset(np.random.permutation(config.train_data_path).tolist(), config, tokenizer)
+    eval_dataset = IterableAnnDataset(config.eval_data_path, config, tokenizer)
 
     training_args = transformers.TrainingArguments(
         output_dir=config.output_dir,
