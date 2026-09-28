@@ -82,7 +82,7 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
         batch["input_ids"][random_unmasked_indices] = torch.tensor(random_tokens, dtype=batch["input_ids"].dtype)
 
     #gene masking
-    gene_tokens_mask = tokenizer.get_gene_tokens_mask(batch["token_type_ids"])
+    gene_tokens_mask = tokenizer.get_gene_tokens_mask(batch["token_type_ids"]) # on token types wont detect pad because pad token_type_id == 0
     if genotype_mask_prob > 0:
         gene_prob_matrix = torch.zeros(batch["input_ids"].shape).masked_fill(gene_tokens_mask, value=genotype_mask_prob)
         gene_masked_indices = torch.bernoulli(gene_prob_matrix).bool()

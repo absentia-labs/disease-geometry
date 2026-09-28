@@ -1,5 +1,6 @@
 import json
 import torch
+import torch.functional as F
 import numpy as np
 import scipy.sparse
 from disease_geometry.model.config import Config
@@ -47,6 +48,10 @@ class GeneTokenizer:
         # 'bin_0' corresponds to not expressed genes and should not be included in the input, but helpful for MLM
         self.flattened_tokens.extend(_prepend_bin(np.arange(len(self.config.gene_expression_bins))).tolist())  # Important! - breaking backwards compatability by adding bin_0
         self.token_to_id_map = {token: i for i, token in enumerate(self.flattened_tokens)}
+        self.coarse_ontology_map = {phenotype: {self.token_to_id_map[coarse_label]: torch.tensor([self.token_to_id_map[child]
+                                            for child in self.coarse_ontology_map[phenotype][coarse_label]])
+                                            for coarse_label in self.coarse_ontology_map[phenotype]}
+                                            for phenotype in self.coarse_ontology_map}
 
     def __call__(self, cell) -> tuple[torch.LongTensor, torch.LongTensor]:
         """
@@ -68,7 +73,9 @@ class GeneTokenizer:
 
         # e.g. [AGE_TOKEN] [CELL_TOKEN] ... [TISSUE_TOKEN] # no special treatment for unknown cell type mapping to "native cell"
         # the split deals with comobordity, the label rewards are different
-        token_value_ids.extend([cell.obs[phenotype_type].item().split(' || ')[0] if phenotype_type in cell.obs.columns else self.mask_token for phenotype_type in self.phenotype_types])
+        token_value_ids.extend([cell.obs[phenotype_type].item().split(' || ')[0] if phenotype_type in cell.obs.columns and
+                                cell.obs[phenotype_type].item().split(' || ')[0] != "unknown" else self.mask_token
+                                for phenotype_type in self.phenotype_types])
         
         # Distinct token_type_id for each phenotype token
         token_type_ids.extend([1 + self.phenotype_types.index(phenotype_type) for phenotype_type in self.phenotype_types])
@@ -109,7 +116,16 @@ class GeneTokenizer:
         numerical = self.age_map[development_stage]
         bin = np.clip(np.digitize(numerical, self.age_bins)-1, a_min=0, a_max=len(self.age_bins))
         return str([5*bin, 5*(bin+1)])
- 
+
+    def process_ontology(self, labels: torch.Tensor) -> torch.Tensor:
+        targets = F.one_hot(labels, self.vocab_size).bool()
+        for i, phenotype_type in enumerate(self.phenotype_types):
+            coarse_map = self.coarse_ontology_map[phenotype_type]
+            for row, label_id in enumerate(labels[:, 1 + i].tolist()):
+                if label_id in coarse_map:
+                    targets[row, 1 + i, coarse_map[label_id]] = True
+        return targets
+    
     def _convert_token_to_id(self, token: str) -> int:
         return self.token_to_id_map[token]  # will fail on unknown tokens
 

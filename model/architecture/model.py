@@ -11,41 +11,40 @@ import torch
 import pickle
 import transformers
 from torch import nn
-from transformers.activations import get_activation
 from transformers.utils import logging
+from transformers.activations import get_activation
 from transformers.modeling_outputs import MaskedLMOutput
 from erelab.polygene.data_utils.tokenization import GeneTokenizer
 logger = logging.get_logger(__name__)
 
 
-class PositionlessEmbeddings(nn.Module):
+class Embeddings(nn.Module):
     """
     Forked `BertEmbeddings`
     An expressed gene is the sum of:
-        the "word_embedding", which represents the expression level (i.e. bin number)
-        the "token_type_embedding", which represents the specific gene
-
-    Therefore, in our case we will likely have significantly more distinct token_types (genes) than words (bins).
+        the "token_value", which represents the expression level 
+        the "token_type", which represents the identification of a gene, which acts as a sort of positional embedding
     """
 
-    def __init__(self, config):
+    def __init__(self, config, tokenizer: GeneTokenizer):
         super().__init__()
         self.config = config
-
-        self.token_value_embeddings = nn.Embedding(config.vocab_size, config.hidden_size, padding_idx=config.pad_token_id)
-        self.token_type_embeddings = nn.Embedding(config.type_vocab_size, config.hidden_size)
-        self.LayerNorm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps)
         self.dropout = nn.Dropout(config.hidden_dropout_prob)
+        self.LayerNorm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps)
+
+        self.token_type_embeddings = nn.Embedding(tokenizer.type_vocab_size, config.hidden_size)
+        self.token_value_embeddings = nn.Embedding(tokenizer.vocab_size, config.hidden_size, 
+                                                   padding_idx=tokenizer.token_to_id_map[tokenizer.pad_token])
 
     def forward(
         self,
         input_ids: Optional[torch.LongTensor] = None,
         token_type_ids: Optional[torch.LongTensor] = None,
     ) -> torch.Tensor:
-        inputs_embeds = self.token_value_embeddings(input_ids)
-        token_type_embeddings = self.token_type_embeddings(token_type_ids)
+        token_values = self.token_value_embeddings(input_ids)
+        token_types = self.token_type_embeddings(token_type_ids)
 
-        embeddings = inputs_embeds + token_type_embeddings
+        embeddings = token_values + token_types
 
         embeddings = self.LayerNorm(embeddings)
         embeddings = self.dropout(embeddings)
@@ -55,47 +54,35 @@ class PositionlessEmbeddings(nn.Module):
 # TODO regress heads and genes on specific token value matrices. 
 class Polygene(transformers.DistilBertPreTrainedModel):
     """
-    Similar to `DistilBertModel` but with `PositionlessEmbeddings`
+    Similar to `DistilBertModel` but with `Embeddings`
     and allowing `token_type_ids` argument in `forward()`.
     """
     def __init__(self, config: transformers.PretrainedConfig, tokenizer: GeneTokenizer = None):
         super().__init__(config)
-        self.mlm_loss_fct = nn.CrossEntropyLoss(label_smoothing=0)
         self.tokenizer = tokenizer
-        # add this :    
-        # model_config.vocab_size = tokenizer.vocab_size; model_config.type_vocab_size = tokenizer.type_vocab_size
-        # model_config.pad_token_id = tokenizer.convert_tokens_to_ids(tokenizer.pad_token)
-        # add unit sphere and tied from tokenizer config
-        
-        self.embeddings = PositionlessEmbeddings(config)
-        self.transformer = transformers.models.distilbert.modeling_distilbert.Transformer(config) # Encoder
+        self.embeddings = Embeddings(config)
+
+        self.encoder = transformers.models.distilbert.modeling_distilbert.Transformer(config)
         self._use_flash_attention_2 = config._attn_implementation == "flash_attention_2"
-        
-        head_layers = [layer for _ in range(self.config.head_hidden_layers)
-                        for layer in (nn.Linear(config.dim, config.dim), get_activation(config.activation))]
-        self.prediction_head = nn.Sequential(*(head_layers + [
-             nn.LayerNorm(config.dim, eps=1e-12) if not self.config.unit_sphere_constraint else nn.Identity(), 
-             nn.Linear(config.dim, config.vocab_size, bias=False if self.config.tied else True), ]))
-        
-        # Tied weights in the prediction head and embedding layers
+
+        self.prediction_head = nn.Linear(config.dim, config.vocab_size, bias=False)
         self.prediction_head[-1].weight = self.embeddings.token_value_embeddings.weight
+        self.temperature = nn.Parameter(torch.tensor(0.07)) # constraining to the unit sphere creates some vanishing gradient issues
 
-        if self.config.unit_sphere_constraint: self.temperature = nn.Parameter(torch.tensor(0.07))
-
-        # Initialize weights and apply final processing
         self.post_init()
 
     def forward(
         self,
         input_ids: Optional[torch.Tensor] = None,
+        token_type_ids: Optional[torch.Tensor] = None,
+        labels: Optional[torch.LongTensor] = None,
+        
         attention_mask: Optional[torch.Tensor] = None,
         head_mask: Optional[torch.Tensor] = None,
         inputs_embeds: Optional[torch.Tensor] = None,
-        labels: Optional[torch.LongTensor] = None,
         output_attentions: Optional[bool] = None,
         output_hidden_states: Optional[bool] = None,
         return_dict: Optional[bool] = None,
-        token_type_ids: Optional[torch.Tensor] = None,
     ) -> Union[MaskedLMOutput, Tuple[torch.Tensor, ...]]:
         r"""
         labels (`torch.LongTensor` of shape `(batch_size, sequence_length)`, *optional*):
@@ -108,10 +95,10 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         return_dict = return_dict if return_dict is not None else self.config.use_return_dict
         head_mask = self.get_head_mask(head_mask, self.config.num_hidden_layers)
 
-        embeddings = self.embeddings(input_ids, token_type_ids, inputs_embeds) if inputs_embeds is None else inputs_embeds
+        x = self.embeddings(input_ids, token_type_ids) if inputs_embeds is None else inputs_embeds
          
-        distilbert_output = self.transformer(
-            x=embeddings,
+        distilbert_output = self.encoder(
+            x=x,
             attn_mask=attention_mask,
             head_mask=head_mask,
             output_attentions=output_attentions,
@@ -119,23 +106,19 @@ class Polygene(transformers.DistilBertPreTrainedModel):
             return_dict=return_dict,
         )
         hidden_state_embeddings = distilbert_output[0]
-
-        if self.config.unit_sphere_constraint:
-            hidden_state_embeddings = hidden_state_embeddings / torch.norm(hidden_state_embeddings, dim=-1, keepdim=True)
-
-        prediction_logits = self.prediction_head(hidden_state_embeddings) # (B, S, V), V for vocabulary size
-
-        if self.config.unit_sphere_constraint:
-            prediction_logits = prediction_logits / self.temperature
-
-        mlm_loss = self.mlm_loss_fct(prediction_logits.view(-1, prediction_logits.size(-1)), labels.view(-1)) if labels is not None else None
+        hidden_state_embeddings = hidden_state_embeddings / torch.norm(hidden_state_embeddings, dim=-1, keepdim=True)
         
+        prediction_logits = self.prediction_head(hidden_state_embeddings) # (B, S, V)
+        prediction_logits = prediction_logits / self.temperature
+
+        targets = self.process_ontology(labels)
+        masked_logits = prediction_logits.masked_fill(~targets, float("-inf"))
+        mlm_loss = (prediction_logits.logsumexp(-1) - masked_logits.logsumexp(-1)).mean()
+
         return MaskedLMOutput(
             loss=mlm_loss,
             logits=prediction_logits,
             hidden_states=hidden_state_embeddings,
-            #hidden_states=distilbert_output,
-            #attentions=distilbert_output.attentions,  
         )
 
     def save_pretrained(self, save_directory, **kwargs):
@@ -150,14 +133,15 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         self.prediction_head[-1].weight = self.embeddings.token_value_embeddings.weight
 
 
-def load_trained_model(directory, checkpoint_n=-1):
+def load_trained_model(directory, checkpoint_n=-1, device="cuda:0"):
 
     with open(directory + "tokenizer.pkl", "rb") as f:
         tokenizer = pickle.load(f)
     
     checkpoint_numbers = sorted([x for x in os.listdir(directory) if x.startswith('checkpoint-')], key=lambda x: int(x.split('-')[1]), reverse=False)
     print('loading', checkpoint_numbers[checkpoint_n])
+
     model = Polygene.from_pretrained(directory + checkpoint_numbers[checkpoint_n], ignore_mismatched_sizes=True)
-    model.to("cuda:0")
-    model.eval()
+    model.to(device); model.eval()
+
     return model, tokenizer
