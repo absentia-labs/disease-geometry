@@ -7,7 +7,7 @@ import datasets
 import transformers
 from torch.utils.data import Dataset, DataLoader
 from disease_geometry.model.train_utils.tokenizer import GeneTokenizer
-from sklearn.metrics import accuracy_score, precision_score, recall_score
+from sklearn.metrics import accuracy_score, f1_score
 
 from transformers import TrainerCallback
 
@@ -111,62 +111,38 @@ class ShardedTrainer(transformers.Trainer):
             - dict: A dictionary containing performance metrics of model inference on held out data.
         """
         # TODO : reconstruction loss, gene expression loss + 
-        metrics = {}
-
         # Extract predictions and labels from the EvalPrediction object
-        predictions = p.predictions # (B, S) argmax from preprocess_logits
-        labels = p.label_ids # (B, S)  B = shard size/ eval set size, S = max sequence length, filled with token IDs
-        #inputs = p.inputs
+        predictions, labels, inputs = p.predictions, p.label_ids, p.inputs # (3, (B, S))
 
-        # Ignoring -100 used for non-masked tokens (pad, cls, eos tokens)
-        mask_token_id = self.tokenizer.convert_tokens_to_ids(self.tokenizer.mask_token)
-        mask = labels != -100
-        overall_metrics = classification_metrics(predictions[mask], labels[mask]) # global masks flatten the array
 
-        metrics.update({f"overall_{metric_name}": metric_val for metric_name, metric_val in overall_metrics.items()})
+        masked = inputs == self.tokenizer.token_to_id_map[self.tokenizer.mask_token]
+        phenotypes = np.arange(stop=inputs.shape[-1]) < len(self.tokenizer.phenotype_types)
 
-        # Compute metrics per phenotype type aka per token sequence column
-        for i, phenotypic_type in enumerate(self.tokenizer.phenotypic_types):
-            y_pred, y = predictions[:, i + 1], labels[:, i + 1]
-            mask = y != -100
-            if len(y[mask]):
-                phenotype_metrics = classification_metrics(y_pred[mask], y[mask])
-                metrics.update({f"{phenotypic_type}_{key}": value for key, value in phenotype_metrics.items()})
+        metrics = classification_metrics(predictions[masked], labels[masked], description="Overall_") # global masks flatten arrays
+        metrics.update(classification_metrics(predictions[masked & phenotypes], labels[masked & phenotypes], description="Phenotype_")) # global masks flatten arrays
+        metrics.update(classification_metrics(predictions[masked & ~phenotypes], labels[masked & ~phenotypes], description="Gene_")) # global masks flatten arrays
 
-        # Metrics for genotype expression predictions (maybe only if theres gene masking)
-        y_pred, y = predictions[:, self.tokenizer.gene_token_type_offset:], labels[:, self.tokenizer.gene_token_type_offset:]
-        mask = y != -100
-        if len(y[mask]):
-            gene_metrics = classification_metrics(y_pred[mask], y[mask])
-            metrics.update({f"Genotype_{key}": value for key, value in gene_metrics.items()})
+        for i, phenotype_type in enumerate(self.tokenizer.phenotype_types):
+            phenotype_type_mask = np.arange(stop=inputs.shape[-1]) == i
+            if len(labels[masked & phenotype_type_mask]):
+                metrics.update(classification_metrics(predictions[masked & phenotype_type_mask], labels[masked & phenotype_type_mask], description=phenotype_type.title() + "_"))
+
+        expression_bins = len(self.tokenizer.config.gene_expression_bins)
+        for expression_level in range(1, expression_bins): # skip 0, it shouldn't be in data
+            gene_expression_mask = labels == self.tokenizer.token_to_id_map["bin_" + str(expression_level)]
+            if len(labels[masked & gene_expression_mask]):
+                metrics.update( classification_metrics(predictions[masked & gene_expression_mask], labels[masked & gene_expression_mask], description="bin_" + str(expression_level) + "_") )
+
+        metrics.update(classification_metrics(predictions, labels, description="Reconstruction_"))
 
         return metrics
     
     def _preprocess_logits_argmax(self, logits, labels):
-        """
-        We currently only need the top predicted class instead of all the logits,
-        so this preprocessing saves significant memory.
-        """
-
-        return logits.argmax(dim=-1) 
+        prediction_logits = logits[0] if isinstance(logits, tuple) else logits
+        return prediction_logits.argmax(dim=-1)
     
-def classification_metrics(flat_preds: np.ndarray, flat_labels: np.ndarray) -> dict[str, float]:
-        """
-        Args:
-            flat_preds: Flat numpy array of predictions (argmax of logits)
-            flat_labels: Flat numpy array of labels, with the same shape as `flat_preds`
-            Note that it is assumed that the labels corresponding to -100 have already been filtered out.
-
-        Returns:
-            Dictionary of different metric values ("accuracy", "precision", "recall", "f1").
-
-        Note: Setting `average='macro'` for macro-average (average over classes)
-        Using `zero_division=0` to handle cases where there are no true or predicted samples for a class
-        """
-
-        r = recall_score(flat_labels, flat_preds, average='macro', zero_division=0)
-        p = precision_score(flat_labels, flat_preds, average='macro', zero_division=0)
+def classification_metrics(y_pred: np.ndarray, y_true: np.ndarray, description="") -> dict[str, float]:
         return {
-            "accuracy": accuracy_score(flat_labels, flat_preds),
-            "f1":  2 / ((1 / r) + (1 / p)) if r > 0 and p > 0 else 0
+            f"{description}Accuracy": accuracy_score(y_true, y_pred),
+            f"{description}F1": f1_score(y_true, y_pred, average="macro", zero_division=0)
         }

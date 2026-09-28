@@ -121,9 +121,9 @@ class GeneTokenizer:
         targets = F.one_hot(labels, self.vocab_size).bool()
         for i, phenotype_type in enumerate(self.phenotype_types):
             coarse_map = self.coarse_ontology_map[phenotype_type]
-            for row, label_id in enumerate(labels[:, 1 + i].tolist()):
+            for row, label_id in enumerate(labels[:, i].tolist()):
                 if label_id in coarse_map:
-                    targets[row, 1 + i, coarse_map[label_id]] = True
+                    targets[row, i, coarse_map[label_id]] = True
         return targets
     
     def _convert_token_to_id(self, token: str) -> int:
