@@ -52,14 +52,12 @@ class Embeddings(nn.Module):
         return embeddings
     
 
-# TODO regress heads and genes on specific token value matrices. 
 class Polygene(transformers.DistilBertPreTrainedModel):
     """
     Similar to `DistilBertModel` but with `Embeddings`
     and allowing `token_type_ids` argument in `forward()`.
     """
     def __init__(self, config: transformers.PretrainedConfig, tokenizer: GeneTokenizer = None):
-        #config.vocab_size, config.type_vocab_size = tokenizer.vocab_size, tokenizer.type_vocab_size
         super().__init__(config)
         self.tokenizer = tokenizer
         self.embeddings = Embeddings(config, tokenizer)
@@ -71,6 +69,7 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         self.prediction_head.weight = self.embeddings.token_value_embeddings.weight
         self.temperature = nn.Parameter(torch.tensor(0.07)) # constraining to the unit sphere creates some vanishing gradient issues
 
+        self.loss_function = nn.CrossEntropyLoss(label_smoothing=0)
         self.post_init()
 
     def forward(
@@ -92,40 +91,22 @@ class Polygene(transformers.DistilBertPreTrainedModel):
             config.vocab_size]` (see `input_ids` docstring) Tokens with indices set to `-100` are ignored (masked), the
             loss is only computed for the tokens with labels in `[0, ..., config.vocab_size]`.
         """
-        output_attentions = output_attentions if output_attentions is not None else self.config.output_attentions
-        output_hidden_states = (output_hidden_states if output_hidden_states is not None else self.config.output_hidden_states)
-        return_dict = return_dict if return_dict is not None else self.config.use_return_dict
-        head_mask = self.get_head_mask(head_mask, self.config.num_hidden_layers)
-
+        
         x = self.embeddings(input_ids, token_type_ids) if inputs_embeds is None else inputs_embeds
          
-        distilbert_output = self.encoder(
-            x=x,
-            attn_mask=attention_mask,
-            head_mask=head_mask,
-            output_attentions=output_attentions,
-            output_hidden_states=True,
-            return_dict=return_dict,
-        )
-        hidden_state_embeddings = distilbert_output[0]
-        hidden_state_embeddings = hidden_state_embeddings / torch.norm(hidden_state_embeddings, dim=-1, keepdim=True)
+        distilbert_output = self.encoder(x=x, attn_mask=attention_mask, output_hidden_states=True, head_mask=[None] * self.config.num_hidden_layers)
+        latent_representation = distilbert_output[0]
+        latent_representation = latent_representation / torch.norm(latent_representation, dim=-1, keepdim=True)
         
-        prediction_logits = self.prediction_head(hidden_state_embeddings) # (B, S, V)
+        prediction_logits = self.prediction_head(latent_representation) # (B, S, V)
         prediction_logits = prediction_logits / self.temperature
 
-        not_padding_mask = labels != self.tokenizer.token_to_id_map[self.tokenizer.pad_token]
-        phenotype_mask = self.tokenizer.get_phenotypic_tokens_mask(token_type_ids)
-        target_mask = self.tokenizer.process_ontology(labels)
-        token_loss = prediction_logits.logsumexp(-1) - prediction_logits.masked_fill(~target_mask, float("-inf")).logsumexp(-1)
-
-        phenotype_loss = token_loss[not_padding_mask & phenotype_mask].mean().nan_to_num()
-        gene_loss = token_loss[not_padding_mask & ~phenotype_mask].mean().nan_to_num()
-        mlm_loss = phenotype_loss + gene_loss
+        loss = self.loss_function(prediction_logits.view(-1, prediction_logits.size(-1)), labels.view(-1)) if labels is not None else None
 
         return MaskedLMOutput(
-            loss=mlm_loss,
+            loss=loss,
             logits=prediction_logits,
-            hidden_states=hidden_state_embeddings,
+            hidden_states=latent_representation,
         )
 
     def save_pretrained(self, save_directory, **kwargs):

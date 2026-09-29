@@ -14,7 +14,7 @@ parser.add_argument("--shuffled-output-path", default="/home/lleger/Documents/")
 parser.add_argument("--shard-size", type=int, default=10_000)
 parser.add_argument("--bucket-size", type=int, default=50)
 parser.add_argument("--min_umi", type=int, default=300)
-parser.add_argument("--noisy_genes", type=int, default=3)
+parser.add_argument("--noisy_genes", type=int, default=0)
 parser.add_argument("--subset", type=float, default=1)
 args = parser.parse_args()
 

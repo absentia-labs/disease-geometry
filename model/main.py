@@ -11,6 +11,8 @@ from disease_geometry.model.architecture.model import Polygene
 from disease_geometry.model.train_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
 from disease_geometry.model.train_utils import GeneTokenizer, DataCollator, IterableAnnDataset
 
+import wandb_workspaces.workspaces as workspaces
+import wandb_workspaces.reports.v2 as reports
 
 if __name__ == "__main__":
     config = parse_args()
@@ -52,7 +54,6 @@ if __name__ == "__main__":
         save_steps=config.checkpoint_steps,
         run_name=config.output_dir.split('/')[-1],
         report_to=["wandb"],
-        load_best_model_at_end=False,
 
         # training stability parameters
         warmup_ratio=config.warmup_ratio,
@@ -73,11 +74,11 @@ if __name__ == "__main__":
         
         eval_strategy="steps",
         eval_steps=config.eval_steps,
-        metric_for_best_model=config.best_metric,   
         eval_delay=0,
         include_inputs_for_metrics=True,
     )
 
+    eval_chunk = sc.read_h5ad(config.eval_data_path[0])
     trainer = ShardedTrainer(
         model=model,
         args=training_args,
@@ -85,14 +86,27 @@ if __name__ == "__main__":
         eval_dataset=eval_dataset,
         data_collator=data_collator,
         tokenizer=tokenizer,
-        test_type = sc.read_h5ad(config.eval_data_path).obs['test_type'].tolist(),
+        test_type = eval_chunk.obs['test_type'].tolist() if 'test_type' in eval_chunk.obs.columns else None,
         callbacks=[UnitSphereConstraint()] if config.unit_sphere_constraint else None 
     )
 
-    # Train the model
+    #workspaces.Workspace(name="training", entity="lleger-ep", project="Curvature",
+    #    sections=[workspaces.Section(name="General",
+    #                                    panels=[
+    #                                        reports.LinePlot( x="train/global_step", y=["train/loss", "eval/loss"]),
+    #                                        reports.LinePlot( x="train/global_step", y=["train/learning_rate"]),
+    #                                        reports.LinePlot( x="train/global_step", y=["train/grad_norm"])
+    #                                    ],),
+    #            workspaces.Section(name="Eval",
+    #                                    panels=[
+    #                                        reports.LinePlot( x="train/global_step", y=["train/loss", "eval/loss"]),
+    #                                        reports.LinePlot( x="train/global_step", y=["train/learning_rate"]),
+    #                                        reports.LinePlot( x="train/global_step", y=["train/grad_norm"])
+    #                                    ],),
+    #            ], ).save()
+
     trainer.train()
 
-    # Evaluate the model
     trainer.evaluate()
 
     wandb.finish()

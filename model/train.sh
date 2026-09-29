@@ -6,13 +6,13 @@ CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_
 --output_dir '/home/lleger/Documents/weights/polygene' \
 --vocab_path 'disease_geometry/model/vocab/' \
 --shard_size 10_000 \
---train_data_path '/home/lleger/Documents/primary_train/cxg_chunk{00000..05517}.h5ad' \
---eval_data_path '/home/lleger/Documents/primary_eval/cxg_eval.h5ad' \
+--train_data_path '/home/lleger/Documents/primary_train/cxg_chunk{00000..05516}.h5ad' \
+--eval_data_path '/home/lleger/Documents/primary_eval/mixed_cxg_eval.h5ad' \
 --gene_biotype 'protein_coding' \
 --included_phenotypes disease tissue cell_type sex development_stage assay \
 --num_top_genes 20_000 \
 --coarse_age \
---max_sequence_length 2000 \
+--max_sequence_length 2_000 \
 --model_config 'disease_geometry/model/architecture/polygene.json' \
 --dim 96 \
 --n_layers 3 \
@@ -27,6 +27,5 @@ CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_
 --eval_steps 100_000 \
 --checkpoint_steps 100_000 \
 --max_num_checkpoints 500 \
---best_metric Overall_F1 \
 --use_flash_attn \
 --dataloader_num_workers 8 \

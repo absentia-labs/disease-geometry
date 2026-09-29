@@ -29,7 +29,7 @@ class ShardedTrainer(transformers.Trainer):
         self.tokenizer = tokenizer
         self.compute_metrics = self._compute_metrics
         self.preprocess_logits_for_metrics = self._preprocess_logits_argmax
-        self.test_type = test_type
+        self.test_type = np.array(test_type)
 
     def get_train_dataloader(self) -> torch.utils.data.DataLoader:
         """
@@ -111,29 +111,31 @@ class ShardedTrainer(transformers.Trainer):
         Returns:
             - dict: A dictionary containing performance metrics of model inference on held out data.
         """
-        # TODO : reconstruction loss, gene expression loss + 
-        # Extract predictions and labels from the EvalPrediction object
-        predictions, labels, inputs = p.predictions, p.label_ids, p.inputs # (3, (N, S))
+        metrics = {}
+        if self.test_type is not None:
+            for qualifier in ["train_donor", "test_donor"]:
+                predictions, labels, inputs = p.predictions, p.label_ids, p.inputs
+                predictions, labels, inputs = predictions[self.test_type ==  qualifier], labels[self.test_type ==  qualifier], inputs[self.test_type ==  qualifier]
 
-        masked = inputs == self.tokenizer.token_to_id_map[self.tokenizer.mask_token]
-        phenotypes = np.arange(stop=inputs.shape[-1]) < len(self.tokenizer.phenotype_types)
+                masked = inputs == self.tokenizer.token_to_id_map[self.tokenizer.mask_token]
+                phenotypes = np.arange(stop=inputs.shape[-1]) < len(self.tokenizer.phenotype_types)
 
-        metrics = classification_metrics(predictions[masked], labels[masked], description="Overall_") # global masks flatten arrays
-        metrics.update(classification_metrics(predictions[masked & phenotypes], labels[masked & phenotypes], description="Phenotype_")) # global masks flatten arrays
-        metrics.update(classification_metrics(predictions[masked & ~phenotypes], labels[masked & ~phenotypes], description="Gene_")) # global masks flatten arrays
+                metrics.update(classification_metrics(predictions[masked], labels[masked], description=f"{qualifier}_Overall_")) # global masks flatten arrays
+                metrics.update(classification_metrics(predictions[masked & phenotypes], labels[masked & phenotypes], description=f"{qualifier}_Phenotype_"))
+                metrics.update(classification_metrics(predictions[masked & ~phenotypes], labels[masked & ~phenotypes], description=f"{qualifier}_Gene_"))
 
-        for i, phenotype_type in enumerate(self.tokenizer.phenotype_types):
-            phenotype_type_mask = np.arange(stop=inputs.shape[-1]) == i
-            if len(labels[masked & phenotype_type_mask]):
-                metrics.update(classification_metrics(predictions[masked & phenotype_type_mask], labels[masked & phenotype_type_mask], description=phenotype_type.title() + "_"))
+                for i, phenotype_type in enumerate(self.tokenizer.phenotype_types):
+                    phenotype_type_mask = np.arange(stop=inputs.shape[-1]) == i
+                    if len(labels[masked & phenotype_type_mask]):
+                        metrics.update(classification_metrics(predictions[masked & phenotype_type_mask], labels[masked & phenotype_type_mask], description=f"{qualifier}_{phenotype_type.title()}_"))
 
-        expression_bins = len(self.tokenizer.config.gene_expression_bins)
-        for expression_level in range(1, expression_bins): # skip 0, it shouldn't be in data
-            gene_expression_mask = labels == self.tokenizer.token_to_id_map["bin_" + str(expression_level)]
-            if len(labels[masked & gene_expression_mask]):
-                metrics.update( classification_metrics(predictions[masked & gene_expression_mask], labels[masked & gene_expression_mask], description="bin_" + str(expression_level) + "_") )
+                expression_bins = len(self.tokenizer.config.gene_expression_bins)
+                for expression_level in range(1, expression_bins): # skip 0, it shouldn't be in data
+                    gene_expression_mask = labels == self.tokenizer.token_to_id_map["bin_" + str(expression_level)]
+                    if len(labels[masked & gene_expression_mask]):
+                        metrics.update( classification_metrics(predictions[masked & gene_expression_mask], labels[masked & gene_expression_mask], description=f"{qualifier}_bin_" + str(expression_level) + "_") )
 
-        metrics.update(classification_metrics(predictions, labels, description="Reconstruction_"))
+                metrics.update(classification_metrics(predictions, labels, description=f"{qualifier}_Reconstruction_"))
 
         return metrics
     
