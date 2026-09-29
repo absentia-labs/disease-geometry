@@ -63,26 +63,21 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
     Masking strategy:
         We mask tokens randomly with uniform coverage
     """
-
-    batch["labels"] = batch["input_ids"].clone() # reconstruct input mode
+    batch["labels"] = torch.full_like(batch["input_ids"], -100, dtype=torch.long)
     phenotype_mask_prob, genotype_mask_prob = np.random.uniform(0, 1, size=2)
+    
 
     #phenotype masking
     phenotypic_tokens_mask = tokenizer.get_phenotypic_tokens_mask(batch["token_type_ids"]) & (batch["input_ids"] != tokenizer.convert_tokens_to_ids(tokenizer.mask_token))
+    batch['labels'][phenotypic_tokens_mask] = batch['input_ids'][phenotypic_tokens_mask].clone()
     if phenotype_mask_prob > 0:
         phenotype_prob_matrix = torch.zeros(batch["labels"].shape).masked_fill(phenotypic_tokens_mask, value=phenotype_mask_prob)
         phenotype_masked_indices = torch.bernoulli(phenotype_prob_matrix).bool()
         batch["input_ids"][phenotype_masked_indices] = tokenizer.convert_tokens_to_ids(tokenizer.mask_token)
 
-        # implements a 10% random labeling of unmasked phenotypes, so our model doesn't blindly trust given phenotypes
-        unmasked_phenotypes = phenotypic_tokens_mask & ~phenotype_masked_indices
-        random_unmasked_indices = unmasked_phenotypes & torch.bernoulli(torch.full(batch["labels"].shape, 0.1)).bool()
-        random_tokens = [tokenizer.convert_tokens_to_ids(np.random.choice(tokenizer.phenotype_vocabulary[tokenizer.phenotype_types[idx - 1]]))
-                          for idx in batch["token_type_ids"][random_unmasked_indices].tolist()]
-        batch["input_ids"][random_unmasked_indices] = torch.tensor(random_tokens, dtype=batch["input_ids"].dtype)
-
     #gene masking
     gene_tokens_mask = tokenizer.get_gene_tokens_mask(batch["token_type_ids"]) # on token types wont detect pad because pad token_type_id == 0
+    batch['labels'][gene_tokens_mask] = batch['input_ids'][gene_tokens_mask].clone()
     if genotype_mask_prob > 0:
         gene_prob_matrix = torch.zeros(batch["input_ids"].shape).masked_fill(gene_tokens_mask, value=genotype_mask_prob)
         gene_masked_indices = torch.bernoulli(gene_prob_matrix).bool()

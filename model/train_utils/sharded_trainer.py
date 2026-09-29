@@ -23,12 +23,13 @@ class ShardedTrainer(transformers.Trainer):
     Modified Trainer for our use case of distributed training on multiple GPUs with a sharded IterableDataset.
     Instead of loading all batches on GPU 0 and dispatching the batches to other GPUs, each GPU loads its own batches.
     """
-    def __init__(self, *args, tokenizer: GeneTokenizer = None, **kwargs):
+    def __init__(self, *args, tokenizer: GeneTokenizer = None, test_type=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.tokenizer = tokenizer
         self.compute_metrics = self._compute_metrics
         self.preprocess_logits_for_metrics = self._preprocess_logits_argmax
+        self.test_type = test_type
 
     def get_train_dataloader(self) -> torch.utils.data.DataLoader:
         """
@@ -93,7 +94,7 @@ class ShardedTrainer(transformers.Trainer):
             self.store_flos()
             self.log(logs)
         
-        logscale_checkpoints = (np.logspace(5, 7, num=10, base=10)/self.args.train_batch_size).astype(int).tolist()
+        logscale_checkpoints = [1] + (np.logspace(5, 7, num=10, base=10)/self.args.train_batch_size).astype(int).tolist()
         if step in logscale_checkpoints or (step > logscale_checkpoints[-1] and step % self.args.save_steps == 0):
                 metrics = self.evaluate(ignore_keys=ignore_keys_for_eval)
                 self.log(metrics)
@@ -112,26 +113,25 @@ class ShardedTrainer(transformers.Trainer):
         """
         # TODO : reconstruction loss, gene expression loss + 
         # Extract predictions and labels from the EvalPrediction object
-        predictions, labels, inputs = p.predictions, p.label_ids, p.inputs # (3, (B, S))
-
+        predictions, labels, inputs = p.predictions, p.label_ids, p.inputs # (3, (N, S))
 
         masked = inputs == self.tokenizer.token_to_id_map[self.tokenizer.mask_token]
         phenotypes = np.arange(stop=inputs.shape[-1]) < len(self.tokenizer.phenotype_types)
 
-        metrics = classification_metrics(predictions[:, masked], labels[:, masked], description="Overall_") # global masks flatten arrays
-        metrics.update(classification_metrics(predictions[:, masked & phenotypes], labels[:, masked & phenotypes], description="Phenotype_")) # global masks flatten arrays
-        metrics.update(classification_metrics(predictions[:, masked & ~phenotypes], labels[:, masked & ~phenotypes], description="Gene_")) # global masks flatten arrays
+        metrics = classification_metrics(predictions[masked], labels[masked], description="Overall_") # global masks flatten arrays
+        metrics.update(classification_metrics(predictions[masked & phenotypes], labels[masked & phenotypes], description="Phenotype_")) # global masks flatten arrays
+        metrics.update(classification_metrics(predictions[masked & ~phenotypes], labels[masked & ~phenotypes], description="Gene_")) # global masks flatten arrays
 
         for i, phenotype_type in enumerate(self.tokenizer.phenotype_types):
             phenotype_type_mask = np.arange(stop=inputs.shape[-1]) == i
-            if len(labels[:, masked & phenotype_type_mask]):
-                metrics.update(classification_metrics(predictions[:, masked & phenotype_type_mask], labels[:, masked & phenotype_type_mask], description=phenotype_type.title() + "_"))
+            if len(labels[masked & phenotype_type_mask]):
+                metrics.update(classification_metrics(predictions[masked & phenotype_type_mask], labels[masked & phenotype_type_mask], description=phenotype_type.title() + "_"))
 
         expression_bins = len(self.tokenizer.config.gene_expression_bins)
         for expression_level in range(1, expression_bins): # skip 0, it shouldn't be in data
             gene_expression_mask = labels == self.tokenizer.token_to_id_map["bin_" + str(expression_level)]
-            if len(labels[:, masked & gene_expression_mask]):
-                metrics.update( classification_metrics(predictions[:, masked & gene_expression_mask], labels[:, masked & gene_expression_mask], description="bin_" + str(expression_level) + "_") )
+            if len(labels[masked & gene_expression_mask]):
+                metrics.update( classification_metrics(predictions[masked & gene_expression_mask], labels[masked & gene_expression_mask], description="bin_" + str(expression_level) + "_") )
 
         metrics.update(classification_metrics(predictions, labels, description="Reconstruction_"))
 
@@ -142,6 +142,8 @@ class ShardedTrainer(transformers.Trainer):
         return prediction_logits.argmax(dim=-1)
     
 def classification_metrics(y_pred: np.ndarray, y_true: np.ndarray, description="") -> dict[str, float]:
+
+        y_pred, y_true = y_pred.reshape(-1), y_true.reshape(-1)
         return {
             f"{description}Accuracy": accuracy_score(y_true, y_pred),
             f"{description}F1": f1_score(y_true, y_pred, average="macro", zero_division=0)

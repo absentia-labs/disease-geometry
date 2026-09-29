@@ -104,7 +104,7 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--batch_size", type=int, required=True)
     parser.add_argument("--learning_rate", type=float, required=True)
     parser.add_argument("--weight_decay", type=float, required=True)
-    parser.add_argument("--warmup_ratio", default=0.0, type=float)
+    parser.add_argument("--warmup_ratio", default=0.1, type=float)
 
     # unused for now because random probability for every batch
     #parser.add_argument("--gene_mask_probability", type=float, required=True, help="The probability a gene token will be masked.")
@@ -114,7 +114,7 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--checkpoint_steps", type=int, required=True)
     parser.add_argument("--max_num_checkpoints", type=int, default=500, help="number of check points to save before overwriting oldest one")
 
-    parser.add_argument("--best_metric", type=str, default="overall_f1", help="best metric to choose final model")
+    parser.add_argument("--best_metric", type=str, default="Overall_F1", help="best metric to choose final model")
     parser.add_argument("--use_flash_attn", action="store_true", help="Whether to use Flash Attention 2. If true, also expects `fp16`.")
     parser.add_argument("--dataloader_num_workers", default=4, type=int)
 

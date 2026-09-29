@@ -2,7 +2,7 @@
 train BERT-style masked language model
 """
 import os, pickle
-import numpy as np, pandas as pd
+import numpy as np, pandas as pd, scanpy as sc
 
 import wandb, accelerate, transformers
 
@@ -85,6 +85,7 @@ if __name__ == "__main__":
         eval_dataset=eval_dataset,
         data_collator=data_collator,
         tokenizer=tokenizer,
+        test_type = sc.read_h5ad(config.eval_data_path).obs['test_type'].tolist(),
         callbacks=[UnitSphereConstraint()] if config.unit_sphere_constraint else None 
     )
 

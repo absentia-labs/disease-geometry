@@ -132,12 +132,12 @@ class Polygene(transformers.DistilBertPreTrainedModel):
         """
         Override to handle tied weights before saving.
         """
-        original_weight = self.prediction_head[-1].weight
-        self.prediction_head[-1].weight = nn.Parameter(original_weight.clone())
+        original_weight = self.prediction_head.weight
+        self.prediction_head.weight = nn.Parameter(original_weight.clone())
 
         super().save_pretrained(save_directory, **kwargs)
 
-        self.prediction_head[-1].weight = self.embeddings.token_value_embeddings.weight
+        self.prediction_head.weight = self.embeddings.token_value_embeddings.weight
 
 
 def load_trained_model(directory, checkpoint_n=-1, device="cuda:0"):

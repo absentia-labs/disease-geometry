@@ -171,3 +171,6 @@ class GeneTokenizer:
     @property
     def gene_token_type_offset(self): # token_type_id for gene 0, after accounting for special and phenotype tokens
         return 1 + len(self.phenotype_types)
+
+    def save_pretrained(self, output_dir):
+        pass
