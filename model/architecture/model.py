@@ -129,7 +129,7 @@ def load_trained_model(directory, checkpoint_n=-1, device="cuda:0"):
     checkpoint_numbers = sorted([x for x in os.listdir(directory) if x.startswith('checkpoint-')], key=lambda x: int(x.split('-')[1]), reverse=False)
     print('loading', checkpoint_numbers[checkpoint_n])
 
-    model = Polygene.from_pretrained(directory + checkpoint_numbers[checkpoint_n], ignore_mismatched_sizes=True)
+    model = Polygene.from_pretrained(directory + checkpoint_numbers[checkpoint_n],tokenizer=tokenizer, ignore_mismatched_sizes=True)
     model.to(device); model.eval()
 
     return model, tokenizer

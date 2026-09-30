@@ -10,11 +10,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--output-path", default="/media/rohola/ssd_storage/primary/")
 parser.add_argument("--donor-covariates-path", default="donor_covariates.pkl")
 parser.add_argument("--train-test-split", default=0.7)
-parser.add_argument("--shuffled-output-path", default="/home/lleger/Documents/")
+parser.add_argument("--shuffled-output-path", default="/home/lleger/Documents/cxg/")
 parser.add_argument("--shard-size", type=int, default=10_000)
 parser.add_argument("--bucket-size", type=int, default=50)
-parser.add_argument("--min_umi", type=int, default=300)
-parser.add_argument("--noisy_genes", type=int, default=0)
+parser.add_argument("--min_genes", type=int, default=200)
+parser.add_argument("--min_umi", type=int, default=0)
 parser.add_argument("--subset", type=float, default=1)
 args = parser.parse_args()
 
@@ -48,8 +48,8 @@ files = os.listdir(dataset_path)
 np.random.shuffle(files)
 files = files[:int(args.subset*len(files))] #optional subset
 
-def normalize_gene_expression(adata, noisy_count=args.noisy_genes):
-    result = adata[np.diff(adata.X.indptr) >= args.min_umi].copy()
+def normalize_gene_expression(adata, noisy_count=args.min_umi):
+    result = adata[np.diff(adata.X.indptr) >= args.min_genes].copy()
     print("removed", adata.n_obs - result.n_obs)
     matrix = result.X.astype(np.float32, copy=True)
 

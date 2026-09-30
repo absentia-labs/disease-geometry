@@ -117,7 +117,7 @@ class ShardedTrainer(transformers.Trainer):
                 predictions, labels, inputs = p.predictions, p.label_ids, p.inputs
                 predictions, labels, inputs = predictions[self.test_type ==  qualifier], labels[self.test_type ==  qualifier], inputs[self.test_type ==  qualifier]
 
-                masked = inputs == self.tokenizer.token_to_id_map[self.tokenizer.mask_token]
+                masked = (inputs == self.tokenizer.token_to_id_map[self.tokenizer.mask_token]) & (labels != -100)
                 phenotypes = np.arange(stop=inputs.shape[-1]) < len(self.tokenizer.phenotype_types)
 
                 metrics.update(classification_metrics(predictions[masked], labels[masked], description=f"{qualifier}_Overall_")) # global masks flatten arrays
