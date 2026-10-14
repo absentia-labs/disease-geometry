@@ -133,3 +133,8 @@ def load_trained_model(directory, checkpoint_n=-1, device="cuda:0"):
     model.to(device); model.eval()
 
     return model, tokenizer
+
+def print_num_parameters(model, vocab_matrix=False):
+    total = sum(parameter.numel() for name, parameter in model.named_parameters() if "embeddings" not in name or vocab_matrix)
+
+    print("num params:", f"{total/ 1_000_000:.2f}M")
