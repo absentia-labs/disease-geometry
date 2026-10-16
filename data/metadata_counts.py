@@ -122,7 +122,7 @@ op = OntologyParser()
 tg = get_curated_ontology_term_list(CuratedOntologyTermList.TISSUE_GENERAL)
 ids = filtered['tissue_ontology_term_id'].unique()
 m = {k: (op.get_term_label(v[0]) if v else 'unknown') for k, v in op.map_high_level_terms(list(ids), tg).items()}
-filtered['tissue_gene ral'] = filtered['tissue_ontology_term_id'].map(m).fillna('unknown')
+filtered['tissue_general'] = filtered['tissue_ontology_term_id'].map(m).fillna('unknown')
 
 def relabel(series, fn):
     codes, uniques = pd.factorize(series)
