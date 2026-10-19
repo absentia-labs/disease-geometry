@@ -14,8 +14,8 @@ from disease_geometry.model.train_utils.data_collators import collate_fn_wrapper
 
 INPUT_DIRECTORY = "/home/lleger/Documents/cxg/primary_test_sorted/"
 OUTPUT_DIRECTORY = f"/home/lleger/Documents/cxg/predictions/{model_name}/"
-BATCH_SIZE = 64
-NUM_WORKERS = 4
+BATCH_SIZE = 1
+NUM_WORKERS = 8
 TOP_K = 5
 GENE_MASK_LEVELS = (0.2, 0.4, 0.6, 0.8)  # swept on the chunk0 shard of every condition & tissue_general
 GENE_METRICS = ("recall", "precision", "accuracy", "f1", "top3_recall")
@@ -63,12 +63,6 @@ def process_shard(shard_path, output_prefix, mask_levels=()):
         forward = lambda masked_input_ids: model(input_ids=masked_input_ids, **batch)
 
         with torch.autocast("cuda", dtype=torch.float16):
-            context_predictions = []
-            for phenotype_index in range(number_of_phenotypes):
-                masked_input_ids = input_ids.clone()
-                masked_input_ids[:, phenotype_index] = mask_id
-                context_predictions.append(top_predictions(forward(masked_input_ids).logits)[:, phenotype_index])
-
             masked_input_ids = input_ids.clone()
             masked_input_ids[:, :number_of_phenotypes] = mask_id
             hidden_output = forward(masked_input_ids)
@@ -83,7 +77,7 @@ def process_shard(shard_path, output_prefix, mask_levels=()):
 
         embeddings.append(hidden_output.hidden_states[:, disease_index].half().cpu())
         labels.append(input_ids[:, :number_of_phenotypes].cpu())
-        predictions.append(torch.cat([torch.stack(context_predictions, 1), top_predictions(hidden_output.logits)], 1).cpu())
+        predictions.append(top_predictions(hidden_output.logits).cpu())
 
     if mask_levels:
         np.save(f"{output_prefix}_gene_confusion.npy", gene_confusion.cpu().numpy())
@@ -99,10 +93,9 @@ def phenotype_metrics(labels, predictions):
         known = labels[:, phenotype_index] != mask_id
         truth = labels[known, phenotype_index]
         row = {"phenotype": phenotype, "n": known.sum()}
-        for suffix, offset in (("", 0), ("-hidden", number_of_phenotypes)):
-            top = predictions[known, offset + phenotype_index]
-            row[f"top1{suffix}"] = (top[:, 0] == truth).mean()
-            row[f"top3{suffix}"] = (top[:, :3] == truth[:, None]).any(1).mean()
+        top = predictions[known, phenotype_index]
+        for k in (1, 3, TOP_K):
+            row[f"top{k}"] = (top[:, :k] == truth[:, None]).any(1).mean()
         row["majority_baseline"] = pd.Series(truth).value_counts(normalize=True).max()
         rows.append(row)
     return pd.DataFrame(rows).set_index("phenotype")
@@ -124,6 +117,7 @@ os.makedirs(OUTPUT_DIRECTORY, exist_ok=True)
 output_prefixes, sweep_prefixes = [], []
 for shard_path in tqdm(sorted(glob(os.path.join(INPUT_DIRECTORY, "*.h5ad"))), desc="shards"):
     output_prefix = os.path.join(OUTPUT_DIRECTORY, os.path.basename(shard_path).removesuffix(".h5ad"))
+    if int(output_prefix.rsplit("_chunk", 1)[1]) > 1: continue  # only chunk0 and chunk1 of every condition & tissue_general
     sweep = output_prefix.endswith("_chunk0")
     if not os.path.exists(f"{output_prefix}_predictions.npy"):
         process_shard(shard_path, output_prefix, GENE_MASK_LEVELS if sweep else ())
