@@ -28,9 +28,13 @@ class Config:
     max_sequence_length: int
 
     # model parameters and options
+    architecture: str # polygene or curvature
     model_config: str # path to json config
     dim: int
     n_layers: int
+    head_hidden_layers: int # hidden layers in the curvature gene and phenotype decoders
+    num_sampled_genes: int # curvature training targets: this many expressed and this many unexpressed genes per cell
+    num_reconstruction_genes: int # curvature inference targets: the first genes of the vocabulary
 
     sparse: bool # sparse autoencoding or fixed genes and ordering
     tied: bool # tied classification head and vocabulary matrix
@@ -55,6 +59,7 @@ class Config:
     dataloader_num_workers: int
 
     def __post_init__(self):
+        self.model_config = self.model_config or f"disease_geometry/model/architecture/{self.architecture}.json"
         self.train_data_path = [path for paths in self.train_data_path for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
         self.eval_data_path = [path for paths in self.eval_data_path for path in braceexpand(paths)] # ability to cxg_chunk{0..2502}.h5ad
 
@@ -88,9 +93,13 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--max_sequence_length", type=int, default=2000, help="The maximum sequence length for the transformer.")
 
     # model parameters and options
-    parser.add_argument("--model_config", type=str, help="path to model_config", default="disease_geometry/model/architecture/polygene.json")
+    parser.add_argument("--architecture", type=str, choices=["polygene", "curvature"], default="polygene", help="tied unit sphere head or curvature decoders")
+    parser.add_argument("--model_config", type=str, help="path to model_config, defaults to architecture/{architecture}.json", default=None)
     parser.add_argument("--dim", type=int, help="the hidden dimension of the transformer", default=240)
     parser.add_argument("--n_layers", type=int, help="the number of transformer layers", default=42)
+    parser.add_argument("--head_hidden_layers", type=int, help="the number of hidden layers in the curvature decoders", default=0)
+    parser.add_argument("--num_sampled_genes", type=int, help="curvature training: expressed and unexpressed genes decoded per cell", default=500)
+    parser.add_argument("--num_reconstruction_genes", type=int, help="curvature inference: first genes of the vocabulary decoded", default=1000)
 
     parser.add_argument("--sparse", action="store_true", help="drop 0 expression genes or always have top max length highly variable genes in order")
     parser.add_argument("--tied", action="store_true", help="tied embeddings and prediction head")

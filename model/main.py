@@ -8,6 +8,7 @@ import wandb, accelerate, transformers
 
 from disease_geometry.model.config import parse_args, set_seed
 from disease_geometry.model.architecture.model import Polygene
+from disease_geometry.model.architecture.curvature import Curvature
 from disease_geometry.model.train_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
 from disease_geometry.model.train_utils import GeneTokenizer, DataCollator, IterableAnnDataset
 
@@ -31,9 +32,10 @@ if __name__ == "__main__":
     # Load the configuration for a model
     model_config = transformers.AutoConfig.from_pretrained(config.model_config)
     model_config.n_layers, model_config.dim, model_config.n_heads, model_config.hidden_dim = config.n_layers, config.dim, 6, 2*config.dim
+    model_config.head_hidden_layers = config.head_hidden_layers
     model_kwargs = {"attn_implementation": "flash_attention_2"} if config.use_flash_attn else dict()
     model_kwargs['tokenizer'] = tokenizer
-    model = Polygene._from_config(model_config, **model_kwargs)
+    model = {"polygene": Polygene, "curvature": Curvature}[config.architecture]._from_config(model_config, **model_kwargs)
 
     print("model (layers, dim, heads, hidden_dim):", (model_config.n_layers, model_config.dim, model_config.n_heads, model_config.hidden_dim))
     print("num params:", f"{sum(parameter.numel() for name, parameter in model.named_parameters()) / 1_000_000:.2f}M")
@@ -87,7 +89,7 @@ if __name__ == "__main__":
         data_collator=data_collator,
         tokenizer=tokenizer,
         test_type = eval_chunk.obs['test_type'].tolist() if 'test_type' in eval_chunk.obs.columns else None,
-        callbacks=[UnitSphereConstraint()] if config.unit_sphere_constraint else None 
+        callbacks=[UnitSphereConstraint()] if config.unit_sphere_constraint and config.architecture == "polygene" else None
     )
 
     #workspaces.Workspace(name="training", entity="lleger-ep", project="Curvature",

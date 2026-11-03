@@ -33,6 +33,8 @@ class GeneTokenizer:
 
         self.flattened_tokens = ["[mask]", "[pad]"]  # special tokens
         self.mask_token, self.pad_token = self.flattened_tokens
+        self.cls_token = "[cls]" if self.config.architecture == "curvature" else None
+        if self.cls_token: self.flattened_tokens.append(self.cls_token)
 
         self.age_bins = np.linspace(0, 100, num=21, dtype=int) #TODO: make modulable
         if self.config.coarse_age:
@@ -91,6 +93,7 @@ class GeneTokenizer:
 
 
         if self.config.coarse_age: token_value_ids[self.phenotype_types.index('development_stage')] = self.coarsify_age(token_value_ids[self.phenotype_types.index('development_stage')])
+        if self.cls_token: token_value_ids, token_type_ids = [self.cls_token, *token_value_ids][:self.config.max_sequence_length], [0, *token_type_ids][:self.config.max_sequence_length] # shares special token_type_id 0
 
         labels = token_value_ids[:]
         return (torch.LongTensor(self.convert_tokens_to_ids(token_value_ids)), torch.LongTensor(token_type_ids), labels)
@@ -168,6 +171,11 @@ class GeneTokenizer:
         """ Number of unique `token_type_ids` """
         return self.gene_token_type_offset + self.config.num_top_genes_included
     
+    @property
+    def num_genes(self) -> int:
+        """ Number of genes actually tokenized, `hvg` may be shorter than `num_top_genes_included` """
+        return min(len(self.hvg), self.config.num_top_genes_included)
+
     @property
     def gene_token_type_offset(self): # token_type_id for gene 0, after accounting for special and phenotype tokens
         return 1 + len(self.phenotype_types)

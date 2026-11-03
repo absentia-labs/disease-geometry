@@ -7,7 +7,8 @@ import datasets
 import transformers
 from torch.utils.data import Dataset, DataLoader
 from disease_geometry.model.train_utils.tokenizer import GeneTokenizer
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, f1_score, r2_score
+from scipy.stats import pearsonr
 
 from transformers import TrainerCallback
 
@@ -111,6 +112,8 @@ class ShardedTrainer(transformers.Trainer):
         Returns:
             - dict: A dictionary containing performance metrics of model inference on held out data.
         """
+        if self.tokenizer.cls_token: return self._compute_cls_metrics(p)
+
         metrics = {}
         if self.test_type is not None:
             for qualifier in ["train_donor", "test_donor"]:
@@ -138,11 +141,51 @@ class ShardedTrainer(transformers.Trainer):
                 metrics.update(classification_metrics(predictions, labels, description=f"{qualifier}_Reconstruction_"))
 
         return metrics
-    
+
+    def _compute_cls_metrics(self, p: transformers.EvalPrediction):
+        """
+        [cls] decoding metrics on the collator's sampled targets, where the input's (top `max_sequence_length`) expressed genes are ground truth and the rest silent:
+            phenotype classification on masked phenotypes, gene expression bin classification and R2 / pearson rho, and joint reconstruction in vocab space.
+        """
+        metrics, number_of_phenotypes, mask_id = {}, len(self.tokenizer.phenotype_types), self.tokenizer.token_to_id_map[self.tokenizer.mask_token]
+        (phenotype_predictions, gene_predictions), (_, labels), inputs = p.predictions, p.label_ids, p.inputs
+        bin_offset = np.concatenate([np.zeros(number_of_phenotypes, dtype=int), np.full(labels.shape[1] - number_of_phenotypes, self.tokenizer.token_to_id_map["bin_0"])]) # gene bins -> vocab ids
+        
+        predictions = np.concatenate([phenotype_predictions, gene_predictions], axis=1)
+        predictions, labels_vocab = np.where(predictions == -100, -100, predictions + bin_offset), np.where(labels == -100, -100, labels + bin_offset)
+
+        if self.test_type is not None:
+            for qualifier in ["train_donor", "test_donor"]:
+                subset = self.test_type == qualifier
+                phenotype_labels, phenotype_predicted = labels[subset, :number_of_phenotypes], phenotype_predictions[subset]
+                masked = (inputs[subset, 1:1 + number_of_phenotypes] == mask_id) & (phenotype_labels != -100) # inputs offset by [cls]
+
+                metrics.update(classification_metrics(phenotype_predicted[masked], phenotype_labels[masked], description=f"{qualifier}_Phenotype_"))
+                for i, phenotype_type in enumerate(self.tokenizer.phenotype_types):
+                    if masked[:, i].any(): metrics.update(classification_metrics(phenotype_predicted[masked[:, i], i], phenotype_labels[masked[:, i], i], description=f"{qualifier}_{phenotype_type.title()}_"))
+
+                gene_labels = labels[subset, number_of_phenotypes:]
+                known = gene_labels != -100
+                metrics.update(classification_metrics(gene_predictions[subset][known], gene_labels[known], description=f"{qualifier}_Gene_"))
+                metrics.update(regression_metrics(gene_predictions[subset][known], gene_labels[known], description=f"{qualifier}_Gene_"))
+
+                metrics.update(classification_metrics(predictions[subset], labels_vocab[subset], description=f"{qualifier}_Reconstruction_"))
+
+        return metrics
+
     def _preprocess_logits_argmax(self, logits, labels):
         prediction_logits = logits[0] if isinstance(logits, tuple) else logits
+        if self.tokenizer.cls_token: return tuple(logits.argmax(dim=-1) for logits in prediction_logits) # (phenotype_logits, gene_logits)
         return prediction_logits.argmax(dim=-1)
-    
+
+def regression_metrics(y_pred: np.ndarray, y_true: np.ndarray, description="") -> dict[str, float]:
+
+        y_pred, y_true = y_pred.reshape(-1), y_true.reshape(-1)
+        return {
+            f"{description}R2": r2_score(y_true, y_pred),
+            f"{description}Pearson": pearsonr(y_true, y_pred).statistic
+        }
+
 def classification_metrics(y_pred: np.ndarray, y_true: np.ndarray, description="") -> dict[str, float]:
 
         y_pred, y_true = y_pred.reshape(-1), y_true.reshape(-1)

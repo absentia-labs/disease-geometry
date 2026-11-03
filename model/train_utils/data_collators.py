@@ -1,5 +1,6 @@
 import torch
 from dataclasses import dataclass
+from torch.nn.utils.rnn import pad_sequence
 from typing import Any, Dict, List
 from .tokenizer import GeneTokenizer
 from transformers.data.data_collator import DataCollatorForLanguageModeling
@@ -84,6 +85,23 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
         batch["input_ids"][gene_masked_indices] = tokenizer.convert_tokens_to_ids(tokenizer.mask_token)
 
 
+def sample_reconstruction_targets(batch, tokenizer: GeneTokenizer):
+    """
+    Replaces the unmasked `labels` with targets decoded from [cls]:
+        every phenotype (-100 if unknown), `num_sampled_genes` expressed genes from the input
+        and `num_sampled_genes` unexpressed genes (bin_0) from the rest of the gene vocabulary.
+    """
+    labels, number_of_phenotypes, offset, n = batch.pop("labels"), len(tokenizer.phenotype_types), tokenizer.gene_token_type_offset, tokenizer.config.num_sampled_genes
+    label_type_ids, label_ids = [], []
+    for example_labels, token_type_ids in zip(labels, batch["token_type_ids"]):
+        expressed = token_type_ids >= offset
+        unexpressed = torch.ones(tokenizer.num_genes).index_fill_(0, token_type_ids[expressed] - offset, 0)
+        sampled_expressed = expressed.nonzero().squeeze(1)[torch.randperm(int(expressed.sum()))[:n]]
+        label_type_ids.append(torch.cat([token_type_ids[1:1 + number_of_phenotypes], token_type_ids[sampled_expressed], offset + torch.multinomial(unexpressed, n)]))
+        label_ids.append(torch.cat([example_labels[1:1 + number_of_phenotypes], example_labels[sampled_expressed] - tokenizer.token_to_id_map["bin_0"], torch.zeros(n, dtype=torch.long)]))
+    batch["label_type_ids"], batch["label_ids"] = pad_sequence(label_type_ids, batch_first=True), pad_sequence(label_ids, batch_first=True, padding_value=-100)
+
+
 @dataclass
 class DataCollator(DataCollatorForLanguageModeling):
     tokenizer: GeneTokenizer
@@ -97,5 +115,6 @@ class DataCollator(DataCollatorForLanguageModeling):
         batch = collate_fn_wrapper(self.tokenizer)(examples)
 
         torch_mask_tokens(batch, self.tokenizer)
+        if self.tokenizer.cls_token: sample_reconstruction_targets(batch, self.tokenizer)
 
         return batch

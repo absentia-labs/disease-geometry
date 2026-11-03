@@ -1,6 +1,7 @@
 *.pyc
 *.ipynb
 *.pkl
-
+*.npy
+*.png
 scaff*
 nb/*
