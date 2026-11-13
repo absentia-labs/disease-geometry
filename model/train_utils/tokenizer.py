@@ -33,7 +33,7 @@ class GeneTokenizer:
 
         self.flattened_tokens = ["[mask]", "[pad]"]  # special tokens
         self.mask_token, self.pad_token = self.flattened_tokens
-        self.cls_token = "[cls]" if self.config.architecture == "curvature" else None
+        self.cls_token = "[cls]" if self.config.architecture.startswith("curvature") else None
         if self.cls_token: self.flattened_tokens.append(self.cls_token)
 
         self.age_bins = np.linspace(0, 100, num=21, dtype=int) #TODO: make modulable

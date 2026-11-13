@@ -1,8 +1,10 @@
 import os, sys
-from disease_geometry.model.architecture.curvature import *
+from disease_geometry.model.architecture.curvature_uncertainty import *
 
-model_name, checkpoint = "curvature_large", sys.argv[1] if len(sys.argv) > 1 else "checkpoint-1000000"
+checkpoint = sys.argv[1] if len(sys.argv) > 1 else "checkpoint-1000000"
+model_name = sys.argv[2] if len(sys.argv) > 2 else "curvature_large"
 checkpoints = sorted([x for x in os.listdir(f"/home/lleger/Documents/weights/{model_name}/") if x.startswith('checkpoint-')], key=lambda x: int(x.split('-')[1]))
+checkpoint = checkpoints[-1] if checkpoint == "last" else checkpoint
 model, tokenizer = load_trained_model(f"/home/lleger/Documents/weights/{model_name}/", checkpoint_n=checkpoints.index(checkpoint))
 print_num_parameters(model, True)
 

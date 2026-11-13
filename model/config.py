@@ -39,13 +39,17 @@ class Config:
     sparse: bool # sparse autoencoding or fixed genes and ordering
     tied: bool # tied classification head and vocabulary matrix
     unit_sphere_constraint: bool # embeddings mapped onto hypersphere
+    head_dropout: float # curvature_uncertainty decoder dropout
+    uncertainty_weight: float # curvature_uncertainty weight of the perturbation loss
+    perturbation_angle: float # curvature_uncertainty maximum rotation of z
+    temperature_range: list[float] # curvature_uncertainty target temperature at angle 0 and at the maximum angle
 
     # training dynamics
-    epochs: int
+    epochs: float
     batch_size: int
     learning_rate: float
     weight_decay: float
-    warmup_ratio: float
+    warmup_steps: int
  
     #gene_mask_probability: float
     #phenotype_mask_probability: float
@@ -93,7 +97,7 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--max_sequence_length", type=int, default=2000, help="The maximum sequence length for the transformer.")
 
     # model parameters and options
-    parser.add_argument("--architecture", type=str, choices=["polygene", "curvature"], default="polygene", help="tied unit sphere head or curvature decoders")
+    parser.add_argument("--architecture", type=str, choices=["polygene", "curvature", "curvature_uncertainty"], default="polygene", help="tied unit sphere head or curvature decoders")
     parser.add_argument("--model_config", type=str, help="path to model_config, defaults to architecture/{architecture}.json", default=None)
     parser.add_argument("--dim", type=int, help="the hidden dimension of the transformer", default=240)
     parser.add_argument("--n_layers", type=int, help="the number of transformer layers", default=42)
@@ -104,16 +108,20 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--sparse", action="store_true", help="drop 0 expression genes or always have top max length highly variable genes in order")
     parser.add_argument("--tied", action="store_true", help="tied embeddings and prediction head")
     parser.add_argument("--unit_sphere_constraint", action="store_true", help="map embeddings onto the unit hypersphere")
+    parser.add_argument("--head_dropout", type=float, default=0.0, help="curvature_uncertainty: dropout in the decoders")
+    parser.add_argument("--uncertainty_weight", type=float, default=0.0, help="curvature_uncertainty: weight of the perturbation loss, 0 disables it")
+    parser.add_argument("--perturbation_angle", type=float, default=1.5707963, help="curvature_uncertainty: maximum rotation of z in radians")
+    parser.add_argument("--temperature_range", nargs=2, type=float, default=[0.05, 20.0], help="curvature_uncertainty: target temperature at angle 0 and at the maximum angle")
 
     # Neural Collapse Parameters
     #parser.add_argument("--monitor_collapse", action="store_true")
 
     # training dynamics
-    parser.add_argument("--epochs", type=int, required=True)
+    parser.add_argument("--epochs", type=float, required=True)
     parser.add_argument("--batch_size", type=int, required=True)
     parser.add_argument("--learning_rate", type=float, required=True)
     parser.add_argument("--weight_decay", type=float, required=True)
-    parser.add_argument("--warmup_ratio", default=0.1, type=float)
+    parser.add_argument("--warmup_steps", default=2000, type=int)
 
     # unused for now because random probability for every batch
     #parser.add_argument("--gene_mask_probability", type=float, required=True, help="The probability a gene token will be masked.")

@@ -23,7 +23,7 @@ CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_
 --batch_size 32 \
 --learning_rate 2e-4 \
 --weight_decay 5e-2 \
---warmup_ratio 1e-2 \
+--warmup_steps 2_000 \
 --eval_steps 100_000 \
 --checkpoint_steps 100_000 \
 --max_num_checkpoints 500 \
