@@ -70,7 +70,8 @@ class GeneTokenizer:
         Returns:
             (input_ids, token_type_ids)
         """
-        cell = cell[:, self.hvg][:, :self.config.num_top_genes_included]
+        # Genes are pre-ordered by descending variability which excludes the need to re-order columns cells[:, self.hvg]
+        cell = cell[:, :self.config.num_top_genes_included]
 
         token_value_ids = []  # Will have special tokens, phenotypic tokens, and gene expression tokens
         token_type_ids = []

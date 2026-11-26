@@ -2,6 +2,7 @@ import torch
 import numpy as np
 
 from .tokenizer import GeneTokenizer
+from .vectorized_tokenizer import tokenize_shard
 from disease_geometry.model.config import Config
 from anndata import read_h5ad
 
@@ -66,23 +67,6 @@ class IterableAnnDataset(torch.utils.data.IterableDataset):
 
     def _single_shard_generator(self, byte_filename):
         """ Yields all the data in a single shard. Shuffling not implemented yet. """
-        adata = read_h5ad(
-            str(byte_filename, encoding="utf-8"),
-        )
-        # not sure if this is that helpful since X is still sparse
-        # also might use too much memory if there are many workers?
-        adata = adata.to_memory()
-
-        for cell in adata:
-            input_ids, token_type_ids, labels = self.tokenizer(cell)
-
-            # exclude something here
-            disease, cell_type = labels[self.tokenizer.phenotype_types.index("disease")], labels[self.tokenizer.phenotype_types.index("cell_type")]
-
-            cell_data = {
-                "input_ids": input_ids,
-                "token_type_ids": token_type_ids,
-                "attention_mask": torch.ones_like(input_ids, dtype=torch.bool),
-            }
-            yield cell_data
-
+        tokens = tokenize_shard(self.tokenizer, read_h5ad(str(byte_filename, encoding="utf-8")))
+        for index in range(len(tokens)):
+            yield {**tokens[index], "attention_mask": tokens[index]["attention_mask"].bool()}

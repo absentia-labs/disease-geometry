@@ -1,0 +1,33 @@
+cd ../../
+CUDA_DEVICE_ORDER="PCI_BUS_ID" CUDA_VISIBLE_DEVICES=1 accelerate launch --mixed_precision=bf16 --num_processes=1 \
+--num_machines 1 --dynamo_backend no \
+-m disease_geometry.model.main \
+--seed 3 \
+--output_dir '/home/lleger/Documents/weights/curvature2' \
+--vocab_path 'disease_geometry/model/vocab/' \
+--shard_size 10_000 \
+--train_data_path '/home/lleger/Documents/cxg/primary_train/cxg_chunk{00000..05516}.h5ad' \
+--eval_data_path '/home/lleger/Documents/cxg/primary_eval/mixed_cxg_eval.h5ad' \
+--gene_biotype '' \
+--included_phenotypes disease tissue cell_type sex development_stage assay \
+--num_top_genes 50_000 \
+--coarse_age \
+--max_sequence_length 2_000 \
+--architecture curvature2 \
+--model_config 'disease_geometry/model/architecture/curvature.json' \
+--dim 96 \
+--n_layers 3 \
+--head_hidden_layers 3 \
+--num_sampled_genes 500 \
+--num_reconstruction_genes 1_000 \
+--sparse \
+--epochs 1 \
+--batch_size 32 \
+--learning_rate 2e-4 \
+--weight_decay 1e-3 \
+--warmup_steps 2_000 \
+--eval_steps 100_000 \
+--checkpoint_steps 100_000 \
+--max_num_checkpoints 500 \
+--use_flash_attn \
+--dataloader_num_workers 16

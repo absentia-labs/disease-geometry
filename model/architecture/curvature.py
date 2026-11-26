@@ -105,7 +105,7 @@ class Curvature(transformers.DistilBertPreTrainedModel):
             Defaults to reconstructing every phenotype and the first `num_reconstruction_genes` genes.
         label_ids (`torch.LongTensor` of shape `(batch_size, label_length)`, *optional*):
             phenotype vocab ids then gene expression bins, -100 for unknown or padding.
-        Each target is decoded from the [cls] latent plus its token_type embedding as a positional encoding.
+        Each target is decoded from the latent representation plus its token_type embedding as a positional encoding.
         """
         
         x = self.embeddings(input_ids, token_type_ids) if inputs_embeds is None else inputs_embeds
@@ -133,15 +133,15 @@ class Curvature(transformers.DistilBertPreTrainedModel):
         )
 
 
-def load_trained_model(directory, checkpoint_n=-1, device="cuda:0"):
-
+def load_trained_model(directory, checkpoint_n=-1, device="cuda:0", flash_attention=False):
     with open(directory + "tokenizer.pkl", "rb") as f:
         tokenizer = pickle.load(f)
-    
+
     checkpoint_numbers = sorted([x for x in os.listdir(directory) if x.startswith('checkpoint-')], key=lambda x: int(x.split('-')[1]), reverse=False)
     print('loading', checkpoint_numbers[checkpoint_n])
 
-    model = Curvature.from_pretrained(directory + checkpoint_numbers[checkpoint_n],tokenizer=tokenizer, ignore_mismatched_sizes=True)
+    attention_kwargs = {"attn_implementation": "flash_attention_2", "torch_dtype": torch.bfloat16} if flash_attention else {}
+    model = Curvature.from_pretrained(directory + checkpoint_numbers[checkpoint_n],tokenizer=tokenizer, ignore_mismatched_sizes=True, **attention_kwargs)
     model.to(device); model.eval()
 
     return model, tokenizer

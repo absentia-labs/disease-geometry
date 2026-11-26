@@ -7,11 +7,11 @@
   "hidden_act": "gelu",
   "layer_norm_eps": 1e-6,
 
-  "num_hidden_layers": 6,
+  "num_hidden_layers": 3,
   "num_attention_heads": 6,
   "dim": 384,
   "hidden_dim": 768,
-  "head_hidden_layers": 0,
+  "head_hidden_layers": 3,
 
   "model_type": "distilbert",
   "transformers_version": "4.38.2",

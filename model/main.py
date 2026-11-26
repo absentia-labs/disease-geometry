@@ -9,7 +9,7 @@ import wandb, accelerate, transformers
 from disease_geometry.model.config import parse_args, set_seed
 from disease_geometry.model.architecture.model import Polygene
 from disease_geometry.model.architecture.curvature import Curvature
-from disease_geometry.model.architecture.curvature_uncertainty import CurvatureUncertainty
+from disease_geometry.model.architecture.curvature2 import Curvature2
 from disease_geometry.model.train_utils.sharded_trainer import ShardedTrainer, UnitSphereConstraint
 from disease_geometry.model.train_utils import GeneTokenizer, DataCollator, IterableAnnDataset
 
@@ -34,10 +34,11 @@ if __name__ == "__main__":
     model_config = transformers.AutoConfig.from_pretrained(config.model_config)
     model_config.n_layers, model_config.dim, model_config.n_heads, model_config.hidden_dim = config.n_layers, config.dim, 6, 2*config.dim
     model_config.head_hidden_layers = config.head_hidden_layers
-    model_config.head_dropout, model_config.uncertainty_weight, model_config.perturbation_angle, model_config.temperature_range = config.head_dropout, config.uncertainty_weight, config.perturbation_angle, config.temperature_range
+    model_config.unit_sphere_constraint = config.unit_sphere_constraint
+    model_config.latent_phenotypes = config.latent_phenotypes
     model_kwargs = {"attn_implementation": "flash_attention_2"} if config.use_flash_attn else dict()
     model_kwargs['tokenizer'] = tokenizer
-    model = {"polygene": Polygene, "curvature": Curvature, "curvature_uncertainty": CurvatureUncertainty}[config.architecture]._from_config(model_config, **model_kwargs)
+    model = {"polygene": Polygene, "curvature": Curvature, "curvature2": Curvature2}[config.architecture]._from_config(model_config, **model_kwargs)
 
     print("model (layers, dim, heads, hidden_dim):", (model_config.n_layers, model_config.dim, model_config.n_heads, model_config.hidden_dim))
     print("num params:", f"{sum(parameter.numel() for name, parameter in model.named_parameters()) / 1_000_000:.2f}M")
@@ -93,21 +94,6 @@ if __name__ == "__main__":
         test_type = eval_chunk.obs['test_type'].tolist() if 'test_type' in eval_chunk.obs.columns else None,
         callbacks=[UnitSphereConstraint()] if config.unit_sphere_constraint and config.architecture == "polygene" else None
     )
-
-    #workspaces.Workspace(name="training", entity="lleger-ep", project="Curvature",
-    #    sections=[workspaces.Section(name="General",
-    #                                    panels=[
-    #                                        reports.LinePlot( x="train/global_step", y=["train/loss", "eval/loss"]),
-    #                                        reports.LinePlot( x="train/global_step", y=["train/learning_rate"]),
-    #                                        reports.LinePlot( x="train/global_step", y=["train/grad_norm"])
-    #                                    ],),
-    #            workspaces.Section(name="Eval",
-    #                                    panels=[
-    #                                        reports.LinePlot( x="train/global_step", y=["train/loss", "eval/loss"]),
-    #                                        reports.LinePlot( x="train/global_step", y=["train/learning_rate"]),
-    #                                        reports.LinePlot( x="train/global_step", y=["train/grad_norm"])
-    #                                    ],),
-    #            ], ).save()
 
     trainer.train()
     trainer._save_checkpoint(trainer.model, trial=None)

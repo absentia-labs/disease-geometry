@@ -1,5 +1,5 @@
 import os, sys
-from disease_geometry.model.architecture.curvature_uncertainty import *
+from disease_geometry.model.architecture.curvature2 import *
 
 checkpoint = sys.argv[1] if len(sys.argv) > 1 else "checkpoint-1000000"
 model_name = sys.argv[2] if len(sys.argv) > 2 else "curvature_large"
@@ -68,13 +68,13 @@ def process_shard(shard_path, output_prefix):
             output = model(input_ids=masked_input_ids, **batch)
         phenotype_logits, gene_logits = output.logits
 
-        embeddings.append(output.hidden_states[:, 0].half().cpu()) # [cls] latent, before adding the token_type positional encoding
+        embeddings.append(output.hidden_states[:, 0].half().cpu()) # latent embedding, before adding the token_type positional encoding
         labels.append(input_ids[:, 1:1 + number_of_phenotypes].cpu())
         predictions.append(phenotype_logits.topk(TOP_K, dim=-1).indices.cpu())
         gene_labels.append(reconstruction_labels(input_ids, batch["token_type_ids"]).to(torch.int8).cpu())
         gene_expectations.append((gene_logits.float().softmax(dim=-1) * bins).sum(dim=-1).half().cpu())
 
-    np.save(f"{output_prefix}_cls_embeddings.npy", torch.cat(embeddings).numpy())
+    np.save(f"{output_prefix}_embeddings.npy", torch.cat(embeddings).numpy())
     np.save(f"{output_prefix}_labels.npy", torch.cat(labels).numpy().astype(np.int32))
     np.save(f"{output_prefix}_gene_labels.npy", torch.cat(gene_labels).numpy())
     np.save(f"{output_prefix}_gene_expectations.npy", torch.cat(gene_expectations).numpy())

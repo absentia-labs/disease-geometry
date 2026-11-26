@@ -35,14 +35,12 @@ class Config:
     head_hidden_layers: int # hidden layers in the curvature gene and phenotype decoders
     num_sampled_genes: int # curvature training targets: this many expressed and this many unexpressed genes per cell
     num_reconstruction_genes: int # curvature inference targets: the first genes of the vocabulary
+    high_expression_bin: int # curvature2 loss: expressed genes at or above this bin are highly expressed, below normally expressed
+    latent_phenotypes: list[str] # curvature2: phenotypes decoded from z, the others from their token outputs
 
     sparse: bool # sparse autoencoding or fixed genes and ordering
     tied: bool # tied classification head and vocabulary matrix
     unit_sphere_constraint: bool # embeddings mapped onto hypersphere
-    head_dropout: float # curvature_uncertainty decoder dropout
-    uncertainty_weight: float # curvature_uncertainty weight of the perturbation loss
-    perturbation_angle: float # curvature_uncertainty maximum rotation of z
-    temperature_range: list[float] # curvature_uncertainty target temperature at angle 0 and at the maximum angle
 
     # training dynamics
     epochs: float
@@ -97,21 +95,19 @@ def parse_args(args: list[str] = None) -> Config:
     parser.add_argument("--max_sequence_length", type=int, default=2000, help="The maximum sequence length for the transformer.")
 
     # model parameters and options
-    parser.add_argument("--architecture", type=str, choices=["polygene", "curvature", "curvature_uncertainty"], default="polygene", help="tied unit sphere head or curvature decoders")
+    parser.add_argument("--architecture", type=str, choices=["polygene", "curvature", "curvature2"], default="polygene", help="tied unit sphere head or curvature decoders")
     parser.add_argument("--model_config", type=str, help="path to model_config, defaults to architecture/{architecture}.json", default=None)
     parser.add_argument("--dim", type=int, help="the hidden dimension of the transformer", default=240)
     parser.add_argument("--n_layers", type=int, help="the number of transformer layers", default=42)
     parser.add_argument("--head_hidden_layers", type=int, help="the number of hidden layers in the curvature decoders", default=0)
     parser.add_argument("--num_sampled_genes", type=int, help="curvature training: expressed and unexpressed genes decoded per cell", default=500)
     parser.add_argument("--num_reconstruction_genes", type=int, help="curvature inference: first genes of the vocabulary decoded", default=1000)
+    parser.add_argument("--high_expression_bin", type=int, default=3, help="curvature2 loss: expressed genes at or above this bin are highly expressed")
+    parser.add_argument("--latent_phenotypes", nargs="+", type=str, default=["tissue", "cell_type", "disease"], help="curvature2: phenotypes decoded from z, the others from their token outputs")
 
     parser.add_argument("--sparse", action="store_true", help="drop 0 expression genes or always have top max length highly variable genes in order")
     parser.add_argument("--tied", action="store_true", help="tied embeddings and prediction head")
-    parser.add_argument("--unit_sphere_constraint", action="store_true", help="map embeddings onto the unit hypersphere")
-    parser.add_argument("--head_dropout", type=float, default=0.0, help="curvature_uncertainty: dropout in the decoders")
-    parser.add_argument("--uncertainty_weight", type=float, default=0.0, help="curvature_uncertainty: weight of the perturbation loss, 0 disables it")
-    parser.add_argument("--perturbation_angle", type=float, default=1.5707963, help="curvature_uncertainty: maximum rotation of z in radians")
-    parser.add_argument("--temperature_range", nargs=2, type=float, default=[0.05, 20.0], help="curvature_uncertainty: target temperature at angle 0 and at the maximum angle")
+    parser.add_argument("--unit_sphere_constraint", action="store_true", help="map embeddings onto the unit hypersphere (polygene)")
 
     # Neural Collapse Parameters
     #parser.add_argument("--monitor_collapse", action="store_true")

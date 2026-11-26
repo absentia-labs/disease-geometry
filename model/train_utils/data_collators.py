@@ -1,6 +1,6 @@
 import torch
-from dataclasses import dataclass
 from torch.nn.utils.rnn import pad_sequence
+from dataclasses import dataclass
 from typing import Any, Dict, List
 from .tokenizer import GeneTokenizer
 from transformers.data.data_collator import DataCollatorForLanguageModeling
@@ -85,9 +85,9 @@ def torch_mask_tokens(batch, tokenizer: GeneTokenizer):
         batch["input_ids"][gene_masked_indices] = tokenizer.convert_tokens_to_ids(tokenizer.mask_token)
 
 
-def sample_reconstruction_targets(batch, tokenizer: GeneTokenizer):
+def sample_expressed_targets(batch, tokenizer: GeneTokenizer):
     """
-    Replaces the unmasked `labels` with targets decoded from [cls]:
+    Curvature and curvature2 targets decoded from [cls]:
         every phenotype (-100 if unknown), `num_sampled_genes` expressed genes from the input
         and `num_sampled_genes` unexpressed genes (bin_0) from the rest of the gene vocabulary.
     """
@@ -115,6 +115,6 @@ class DataCollator(DataCollatorForLanguageModeling):
         batch = collate_fn_wrapper(self.tokenizer)(examples)
 
         torch_mask_tokens(batch, self.tokenizer)
-        if self.tokenizer.cls_token: sample_reconstruction_targets(batch, self.tokenizer)
+        if self.tokenizer.cls_token: sample_expressed_targets(batch, self.tokenizer)
 
         return batch
