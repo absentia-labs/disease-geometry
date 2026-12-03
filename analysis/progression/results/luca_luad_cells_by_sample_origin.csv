@@ -1,0 +1,6 @@
+origin,I,II,III,III or IV,IV
+nan,45,0,0,0,60
+normal,3,0,0,0,0
+normal_adjacent,6605,2918,1010,0,111
+tumor_metastasis,526,0,472,0,13594
+tumor_primary,24342,7106,4614,8663,6403

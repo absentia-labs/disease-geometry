@@ -1,0 +1,259 @@
+donor_id,disease,stage,cells,frac_primary,confirmed_test_donor
+Adams_Kaminski_2020_001C,normal,non-cancer,33,0.0,False
+Adams_Kaminski_2020_002C,normal,non-cancer,4,0.0,False
+Adams_Kaminski_2020_003C,normal,non-cancer,30,0.0,False
+Adams_Kaminski_2020_034C,normal,non-cancer,4,0.0,False
+Adams_Kaminski_2020_065C,normal,non-cancer,11,0.0,False
+Adams_Kaminski_2020_081C,normal,non-cancer,3,0.0,False
+Adams_Kaminski_2020_084C,normal,non-cancer,4,0.0,False
+Adams_Kaminski_2020_098C,normal,non-cancer,136,0.0,False
+Adams_Kaminski_2020_133C,normal,non-cancer,1378,0.0,False
+Adams_Kaminski_2020_1372C,normal,non-cancer,136,0.0,False
+Adams_Kaminski_2020_137C,normal,non-cancer,5,0.0,False
+Adams_Kaminski_2020_160C,normal,non-cancer,62,0.0,False
+Adams_Kaminski_2020_192C,normal,non-cancer,86,0.0,False
+Adams_Kaminski_2020_208C,normal,non-cancer,3,0.0,False
+Adams_Kaminski_2020_218C,normal,non-cancer,99,0.0,False
+Adams_Kaminski_2020_222C,normal,non-cancer,143,0.0,False
+Adams_Kaminski_2020_226C,normal,non-cancer,130,0.0,False
+Adams_Kaminski_2020_253C,normal,non-cancer,7,0.0,False
+Adams_Kaminski_2020_296C,normal,non-cancer,97,0.0,False
+Adams_Kaminski_2020_388C,normal,non-cancer,15,0.0,False
+Adams_Kaminski_2020_396C,normal,non-cancer,185,0.0,False
+Adams_Kaminski_2020_439C,normal,non-cancer,33,0.0,False
+Adams_Kaminski_2020_454C,normal,non-cancer,93,0.0,False
+Adams_Kaminski_2020_465C,normal,non-cancer,27,0.0,False
+Adams_Kaminski_2020_483C,normal,non-cancer,37,0.0,False
+Adams_Kaminski_2020_484C,normal,non-cancer,2,0.0,False
+Goveia_Carmeliet_2020_patient_32,squamous cell lung carcinoma,I,40,1.0,True
+Goveia_Carmeliet_2020_patient_40,squamous cell lung carcinoma,I,250,1.0,False
+Goveia_Carmeliet_2020_patient_41,squamous cell lung carcinoma,II,1921,1.0,False
+Goveia_Carmeliet_2020_patient_42,squamous cell lung carcinoma,II,67,1.0,False
+Goveia_Carmeliet_2020_patient_45,lung adenocarcinoma,II,1145,1.0,False
+Goveia_Carmeliet_2020_patient_46,lung adenocarcinoma,I,1470,1.0,False
+Goveia_Carmeliet_2020_patient_50,lung adenocarcinoma,II,648,1.0,False
+Habermann_Kropski_2020_THD0001,normal,non-cancer,1579,0.0,False
+Habermann_Kropski_2020_THD0002,normal,non-cancer,1003,0.0,False
+Habermann_Kropski_2020_THD0005,normal,non-cancer,62,0.0,False
+Habermann_Kropski_2020_VUHD071,normal,non-cancer,218,0.0,False
+Habermann_Kropski_2020_VUHD65,normal,non-cancer,413,0.0,False
+Habermann_Kropski_2020_VUHD66,normal,non-cancer,704,0.0,False
+Habermann_Kropski_2020_VUHD67,normal,non-cancer,1333,0.0,False
+Habermann_Kropski_2020_VUHD68,normal,non-cancer,76,0.0,False
+Habermann_Kropski_2020_VUHD69,normal,non-cancer,11,0.0,False
+Habermann_Kropski_2020_VUHD70,normal,non-cancer,55,0.0,False
+He_Fan_2021_P1,lung adenocarcinoma,I,2090,1.0,False
+He_Fan_2021_P2,lung adenocarcinoma,II,847,1.0,False
+He_Fan_2021_P3,lung adenocarcinoma,I,3272,1.0,False
+He_Fan_2021_P4,lung adenocarcinoma,I,8133,1.0,False
+He_Fan_2021_P5,lung adenocarcinoma,II,500,1.0,False
+Kim_Lee_2020_P0001,lung adenocarcinoma,I,146,1.0,False
+Kim_Lee_2020_P0006,lung adenocarcinoma,I,206,1.0,False
+Kim_Lee_2020_P0008,lung adenocarcinoma,I,150,1.0,False
+Kim_Lee_2020_P0009,lung adenocarcinoma,II,412,1.0,False
+Kim_Lee_2020_P0018,lung adenocarcinoma,I,910,1.0,False
+Kim_Lee_2020_P0019,lung adenocarcinoma,I,389,1.0,False
+Kim_Lee_2020_P0020,lung adenocarcinoma,I,559,1.0,False
+Kim_Lee_2020_P0025,lung adenocarcinoma,I,185,1.0,False
+Kim_Lee_2020_P0028,lung adenocarcinoma,III,1054,1.0,False
+Kim_Lee_2020_P0030,lung adenocarcinoma,I,852,1.0,False
+Kim_Lee_2020_P0031,lung adenocarcinoma,III,464,1.0,False
+Kim_Lee_2020_P0034,lung adenocarcinoma,I,2079,1.0,False
+Kim_Lee_2020_P1006,lung adenocarcinoma,IV,833,1.0,False
+Kim_Lee_2020_P1010,lung adenocarcinoma,IV,210,1.0,False
+Kim_Lee_2020_P1011,lung adenocarcinoma,IV,191,1.0,False
+Kim_Lee_2020_P1012,lung adenocarcinoma,IV,110,1.0,False
+Kim_Lee_2020_P1013,lung adenocarcinoma,IV,271,1.0,False
+Kim_Lee_2020_P1015,lung adenocarcinoma,III,161,1.0,False
+Kim_Lee_2020_P1019,lung adenocarcinoma,IV,136,1.0,False
+Kim_Lee_2020_P1028,lung adenocarcinoma,IV,2608,1.0,False
+Kim_Lee_2020_P1049,lung adenocarcinoma,IV,102,1.0,False
+Kim_Lee_2020_P1051,lung adenocarcinoma,IV,863,1.0,False
+Kim_Lee_2020_P1058,lung adenocarcinoma,IV,336,1.0,False
+Kim_Lee_2020_P1064,lung adenocarcinoma,IV,11,1.0,False
+Kim_Lee_2020_P2006,lung adenocarcinoma,I,1,1.0,False
+Kim_Lee_2020_P2007,lung adenocarcinoma,I,1,1.0,False
+Kim_Lee_2020_P2011,lung adenocarcinoma,I,1,1.0,True
+Kim_Lee_2020_P3002,lung adenocarcinoma,IV,134,1.0,False
+Kim_Lee_2020_P3003,lung adenocarcinoma,IV,1555,1.0,False
+Kim_Lee_2020_P3004,lung adenocarcinoma,IV,660,1.0,False
+Kim_Lee_2020_P3006,lung adenocarcinoma,IV,68,1.0,True
+Kim_Lee_2020_P3007,lung adenocarcinoma,IV,3920,1.0,False
+Kim_Lee_2020_P3012,lung adenocarcinoma,IV,1208,1.0,True
+Kim_Lee_2020_P3013,lung adenocarcinoma,IV,983,1.0,True
+Kim_Lee_2020_P3016,lung adenocarcinoma,III,59,1.0,True
+Kim_Lee_2020_P3017,lung adenocarcinoma,IV,609,1.0,True
+Kim_Lee_2020_P3019,lung adenocarcinoma,IV,474,1.0,True
+Lambrechts_Thienpont_2018_6149v1_1,squamous cell lung carcinoma,II,152,0.0,False
+Lambrechts_Thienpont_2018_6149v1_2,squamous cell lung carcinoma,II,281,0.0,False
+Lambrechts_Thienpont_2018_6149v2_3,lung adenocarcinoma,III,1427,0.0,False
+Lambrechts_Thienpont_2018_6149v2_4,lung adenocarcinoma,II,1894,0.0,False
+Lambrechts_Thienpont_2018_6653_6,lung adenocarcinoma,III,408,0.0,False
+Lambrechts_Thienpont_2018_6653_7,squamous cell lung carcinoma,I,712,0.0,False
+Laughney_Massague_2020_LX255B,lung adenocarcinoma,IV,90,0.0,False
+Laughney_Massague_2020_LX653,lung adenocarcinoma,I,87,0.0,False
+Laughney_Massague_2020_LX661,lung adenocarcinoma,I,74,0.0,False
+Laughney_Massague_2020_LX666,lung adenocarcinoma,IV,494,0.0,False
+Laughney_Massague_2020_LX675,lung adenocarcinoma,IV,235,0.0,False
+Laughney_Massague_2020_LX676,lung adenocarcinoma,I,25,0.0,False
+Laughney_Massague_2020_LX679,lung adenocarcinoma,II,244,0.0,False
+Laughney_Massague_2020_LX680,lung adenocarcinoma,I,109,0.0,False
+Laughney_Massague_2020_LX681,lung adenocarcinoma,I,502,0.0,False
+Laughney_Massague_2020_LX682,lung adenocarcinoma,I,66,0.0,False
+Laughney_Massague_2020_LX684,lung adenocarcinoma,I,232,0.0,False
+Laughney_Massague_2020_LX685,lung adenocarcinoma,I,52,0.0,False
+Laughney_Massague_2020_LX699,lung adenocarcinoma,IV,9,0.0,False
+Laughney_Massague_2020_LX701,lung adenocarcinoma,IV,26,0.0,False
+Leader_Merad_2021_370,lung adenocarcinoma,II,219,1.0,False
+Leader_Merad_2021_371,lung adenocarcinoma,I,151,1.0,False
+Leader_Merad_2021_377,squamous cell lung carcinoma,III,77,1.0,False
+Leader_Merad_2021_378,lung adenocarcinoma,I,480,1.0,False
+Leader_Merad_2021_393,lung adenocarcinoma,I,123,1.0,False
+Leader_Merad_2021_403,lung adenocarcinoma,III,325,1.0,False
+Leader_Merad_2021_406,lung adenocarcinoma,I,710,1.0,False
+Leader_Merad_2021_408,lung adenocarcinoma,II,754,1.0,False
+Leader_Merad_2021_410,lung adenocarcinoma,I,199,1.0,False
+Leader_Merad_2021_458,lung adenocarcinoma,I,10,1.0,False
+Leader_Merad_2021_460,lung adenocarcinoma,I,6,1.0,False
+Leader_Merad_2021_514,lung adenocarcinoma,III,226,1.0,False
+Leader_Merad_2021_522,squamous cell lung carcinoma,II,648,1.0,False
+Leader_Merad_2021_532,lung adenocarcinoma,I,4,1.0,False
+Leader_Merad_2021_558,lung adenocarcinoma,,14,1.0,False
+Leader_Merad_2021_564,lung adenocarcinoma,I,1977,1.0,False
+Leader_Merad_2021_569,lung adenocarcinoma,I,133,1.0,False
+Leader_Merad_2021_570,lung adenocarcinoma,II,103,1.0,False
+Leader_Merad_2021_571,lung adenocarcinoma,I,88,1.0,False
+Leader_Merad_2021_572,lung adenocarcinoma,I,232,1.0,False
+Leader_Merad_2021_578,lung adenocarcinoma,I,247,1.0,False
+Leader_Merad_2021_581,lung adenocarcinoma,II,767,1.0,False
+Leader_Merad_2021_584,squamous cell lung carcinoma,II,8,1.0,False
+Leader_Merad_2021_593,lung adenocarcinoma,I,1114,1.0,False
+Leader_Merad_2021_596,lung adenocarcinoma,I,5,1.0,True
+Leader_Merad_2021_626,lung adenocarcinoma,I,43,1.0,False
+Leader_Merad_2021_630,lung adenocarcinoma,I,74,1.0,True
+Leader_Merad_2021_695,lung adenocarcinoma,II,1969,1.0,False
+Leader_Merad_2021_706,squamous cell lung carcinoma,II,1557,1.0,False
+Leader_Merad_2021_714,squamous cell lung carcinoma,II,1,1.0,False
+Leader_Merad_2021_725,lung adenocarcinoma,I,46,1.0,False
+Leader_Merad_2021_729,lung adenocarcinoma,II,2,1.0,True
+Leader_Merad_2021_800,lung adenocarcinoma,I,21,1.0,False
+Madissoon_Meyer_2020_343B,normal,non-cancer,1573,0.0,False
+Madissoon_Meyer_2020_356C,normal,non-cancer,1319,0.0,False
+Madissoon_Meyer_2020_367C,normal,non-cancer,236,0.0,False
+Madissoon_Meyer_2020_368C,normal,non-cancer,259,0.0,False
+Madissoon_Meyer_2020_390C,normal,non-cancer,989,0.0,False
+Maynard_Bivona_2020_TH067,lung adenocarcinoma,IV,65,1.0,False
+Maynard_Bivona_2020_TH103,lung adenocarcinoma,IV,69,1.0,False
+Maynard_Bivona_2020_TH146,lung adenocarcinoma,IV,1,1.0,False
+Maynard_Bivona_2020_TH155,lung adenocarcinoma,IV,22,1.0,False
+Maynard_Bivona_2020_TH156,lung adenocarcinoma,IV,6,1.0,False
+Maynard_Bivona_2020_TH158,lung adenocarcinoma,IV,8,1.0,True
+Maynard_Bivona_2020_TH169,lung adenocarcinoma,IV,138,1.0,True
+Maynard_Bivona_2020_TH171,squamous cell lung carcinoma,IV,641,1.0,True
+Maynard_Bivona_2020_TH179,lung adenocarcinoma,IV,168,1.0,False
+Maynard_Bivona_2020_TH179_NAT,lung adenocarcinoma,IV,60,1.0,True
+Maynard_Bivona_2020_TH185,lung adenocarcinoma,IV,955,1.0,False
+Maynard_Bivona_2020_TH205,lung adenocarcinoma,IV,13,1.0,True
+Maynard_Bivona_2020_TH210,lung adenocarcinoma,IV,15,1.0,False
+Maynard_Bivona_2020_TH217,lung adenocarcinoma,I,4,1.0,True
+Maynard_Bivona_2020_TH218,lung adenocarcinoma,I,20,1.0,False
+Maynard_Bivona_2020_TH220,lung adenocarcinoma,IV,115,1.0,False
+Maynard_Bivona_2020_TH222,lung adenocarcinoma,IV,8,1.0,False
+Maynard_Bivona_2020_TH223,lung adenocarcinoma,III,1,1.0,False
+Maynard_Bivona_2020_TH225,lung adenocarcinoma,IV,19,1.0,False
+Maynard_Bivona_2020_TH226,lung adenocarcinoma,IV,496,1.0,True
+Maynard_Bivona_2020_TH227,lung adenocarcinoma,IV,65,1.0,False
+Maynard_Bivona_2020_TH231,lung adenocarcinoma,IV,101,1.0,True
+Maynard_Bivona_2020_TH236,lung adenocarcinoma,IV,146,1.0,True
+Maynard_Bivona_2020_TH238,lung adenocarcinoma,I,308,1.0,True
+Maynard_Bivona_2020_TH238_NAT,lung adenocarcinoma,I,45,1.0,True
+Maynard_Bivona_2020_TH248,lung adenocarcinoma,III,309,1.0,True
+Maynard_Bivona_2020_TH266,lung adenocarcinoma,IV,76,1.0,False
+Mayr_Schiller_2020_muc10380,normal,non-cancer,165,0.0,False
+Mayr_Schiller_2020_muc3843,normal,non-cancer,366,0.0,False
+Mayr_Schiller_2020_muc4658,normal,non-cancer,329,0.0,False
+Mayr_Schiller_2020_muc5103,normal,non-cancer,158,0.0,False
+Mayr_Schiller_2020_muc5105,normal,non-cancer,166,0.0,False
+Mayr_Schiller_2020_muc5212,normal,non-cancer,198,0.0,False
+Mayr_Schiller_2020_muc5213,normal,non-cancer,82,0.0,False
+Mayr_Schiller_2020_muc9832,normal,non-cancer,130,0.0,False
+Mayr_Schiller_2020_muc9833,normal,non-cancer,466,0.0,False
+Reyfman_Misharin_2018_Donor_01,normal,non-cancer,1763,0.0,False
+Reyfman_Misharin_2018_Donor_02,normal,non-cancer,1692,0.0,False
+Reyfman_Misharin_2018_Donor_03,normal,non-cancer,1574,0.0,False
+Reyfman_Misharin_2018_Donor_04,normal,non-cancer,2555,0.0,False
+Reyfman_Misharin_2018_Donor_05,normal,non-cancer,2313,0.0,False
+Reyfman_Misharin_2018_Donor_06,normal,non-cancer,1408,0.0,False
+Reyfman_Misharin_2018_Donor_07,normal,non-cancer,3476,0.0,False
+Reyfman_Misharin_2018_Donor_08,normal,non-cancer,2766,0.0,False
+Travaglini_Krasnow_2020_Lung_P1,normal,non-cancer,959,0.0,False
+Travaglini_Krasnow_2020_Lung_P2,normal,non-cancer,532,0.0,False
+Travaglini_Krasnow_2020_Lung_P3,normal,non-cancer,584,0.0,False
+UKIM-V-2_P10,lung adenocarcinoma,II,444,1.0,False
+UKIM-V-2_P11,lung adenocarcinoma,III,830,1.0,False
+UKIM-V-2_P12,squamous cell lung carcinoma,III,497,1.0,False
+UKIM-V-2_P13,lung adenocarcinoma,I,90,1.0,False
+UKIM-V-2_P14,lung adenocarcinoma,I,975,1.0,False
+UKIM-V-2_P15,lung adenocarcinoma,IV,528,1.0,False
+UKIM-V-2_P16,lung adenocarcinoma,I,973,1.0,False
+UKIM-V-2_P17,squamous cell lung carcinoma,I,23,1.0,False
+UKIM-V-2_P4,lung adenocarcinoma,I,196,1.0,True
+UKIM-V-2_P5,lung adenocarcinoma,II,76,1.0,True
+UKIM-V-2_P6,squamous cell lung carcinoma,II,160,1.0,False
+UKIM-V-2_P7,lung adenocarcinoma,III,318,1.0,True
+UKIM-V-2_P8,squamous cell lung carcinoma,I,103,1.0,True
+UKIM-V-2_P9,lung adenocarcinoma,I,743,1.0,False
+UKIM-V_P1,lung adenocarcinoma,I,165,1.0,True
+UKIM-V_P2,squamous cell lung carcinoma,I,2241,1.0,False
+UKIM-V_P3,lung adenocarcinoma,I,417,1.0,True
+Vieira_Teichmann_2019_Dropseq_1,normal,non-cancer,443,0.0,False
+Vieira_Teichmann_2019_Dropseq_2,normal,non-cancer,415,0.0,False
+Vieira_Teichmann_2019_Dropseq_3,normal,non-cancer,204,0.0,False
+Vieira_Teichmann_2019_Dropseq_4,normal,non-cancer,400,0.0,False
+Wu_Zhou_2021_P1,squamous cell lung carcinoma,III or IV,2766,1.0,False
+Wu_Zhou_2021_P10,squamous cell lung carcinoma,III or IV,1740,1.0,False
+Wu_Zhou_2021_P12,lung adenocarcinoma,III or IV,361,1.0,False
+Wu_Zhou_2021_P13,lung adenocarcinoma,III or IV,125,1.0,False
+Wu_Zhou_2021_P14,squamous cell lung carcinoma,III or IV,852,1.0,False
+Wu_Zhou_2021_P15,squamous cell lung carcinoma,III or IV,1645,1.0,False
+Wu_Zhou_2021_P16,lung adenocarcinoma,III or IV,628,1.0,False
+Wu_Zhou_2021_P17,squamous cell lung carcinoma,III or IV,5168,1.0,False
+Wu_Zhou_2021_P18,squamous cell lung carcinoma,III or IV,908,1.0,False
+Wu_Zhou_2021_P19,squamous cell lung carcinoma,III or IV,74,1.0,False
+Wu_Zhou_2021_P2,lung adenocarcinoma,III or IV,184,1.0,False
+Wu_Zhou_2021_P20,lung adenocarcinoma,III or IV,179,1.0,False
+Wu_Zhou_2021_P21,lung adenocarcinoma,III or IV,1249,1.0,False
+Wu_Zhou_2021_P22,squamous cell lung carcinoma,III or IV,27,1.0,False
+Wu_Zhou_2021_P23,squamous cell lung carcinoma,III or IV,1198,1.0,False
+Wu_Zhou_2021_P24,lung adenocarcinoma,III or IV,82,1.0,False
+Wu_Zhou_2021_P25,squamous cell lung carcinoma,III or IV,1834,1.0,False
+Wu_Zhou_2021_P26,squamous cell lung carcinoma,III or IV,32,1.0,True
+Wu_Zhou_2021_P27,squamous cell lung carcinoma,III or IV,21,1.0,False
+Wu_Zhou_2021_P28,lung adenocarcinoma,III or IV,411,1.0,False
+Wu_Zhou_2021_P29,lung adenocarcinoma,III or IV,528,1.0,False
+Wu_Zhou_2021_P3,squamous cell lung carcinoma,III or IV,4307,1.0,False
+Wu_Zhou_2021_P30,squamous cell lung carcinoma,III or IV,449,1.0,True
+Wu_Zhou_2021_P31,squamous cell lung carcinoma,III or IV,216,1.0,True
+Wu_Zhou_2021_P32,lung adenocarcinoma,III or IV,219,1.0,True
+Wu_Zhou_2021_P33,lung adenocarcinoma,III or IV,185,1.0,True
+Wu_Zhou_2021_P34,lung adenocarcinoma,III or IV,274,1.0,False
+Wu_Zhou_2021_P35,lung adenocarcinoma,III or IV,520,1.0,False
+Wu_Zhou_2021_P36,squamous cell lung carcinoma,III or IV,134,1.0,True
+Wu_Zhou_2021_P37,squamous cell lung carcinoma,III or IV,12,1.0,True
+Wu_Zhou_2021_P38,lung adenocarcinoma,III or IV,181,1.0,False
+Wu_Zhou_2021_P39,lung adenocarcinoma,III or IV,478,1.0,False
+Wu_Zhou_2021_P4,squamous cell lung carcinoma,III or IV,606,1.0,True
+Wu_Zhou_2021_P40,squamous cell lung carcinoma,III or IV,14,1.0,True
+Wu_Zhou_2021_P41,squamous cell lung carcinoma,III or IV,3204,1.0,True
+Wu_Zhou_2021_P5,lung adenocarcinoma,III or IV,1109,1.0,False
+Wu_Zhou_2021_P6,squamous cell lung carcinoma,III or IV,216,1.0,True
+Wu_Zhou_2021_P7,squamous cell lung carcinoma,III or IV,170,1.0,True
+Wu_Zhou_2021_P8,lung adenocarcinoma,III or IV,397,1.0,True
+Wu_Zhou_2021_P9,lung adenocarcinoma,III or IV,1553,1.0,True
+Zilionis_Klein_2019_patient_1,squamous cell lung carcinoma,II,911,1.0,False
+Zilionis_Klein_2019_patient_2,squamous cell lung carcinoma,III,65,1.0,False
+Zilionis_Klein_2019_patient_3,lung adenocarcinoma,IV,466,1.0,False
+Zilionis_Klein_2019_patient_4,lung adenocarcinoma,I,163,1.0,False
+Zilionis_Klein_2019_patient_5,lung adenocarcinoma,IV,492,1.0,False
+Zilionis_Klein_2019_patient_6,lung adenocarcinoma,I,168,1.0,False
+Zilionis_Klein_2019_patient_7,lung adenocarcinoma,III,514,1.0,False

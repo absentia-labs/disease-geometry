@@ -7,3 +7,5 @@ scaff*
 nb/*
 # cached intermediate results for fast replotting
 analysis/geodesics/temp/*
+.DS_Store
+manuscript/

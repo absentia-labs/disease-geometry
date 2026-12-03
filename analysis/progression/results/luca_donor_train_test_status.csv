@@ -1,0 +1,259 @@
+donor_id,disease,stage,study,samples,cells_hf,status,donor_key,cells_in_corpus,confirmed_test_donor
+Adams_Kaminski_2020_001C,normal,non-cancer,Adams_Kaminski_2020,1,33,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_001C,0,False
+Adams_Kaminski_2020_002C,normal,non-cancer,Adams_Kaminski_2020,1,4,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_002C,0,False
+Adams_Kaminski_2020_003C,normal,non-cancer,Adams_Kaminski_2020,1,30,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_003C,0,False
+Adams_Kaminski_2020_034C,normal,non-cancer,Adams_Kaminski_2020,1,4,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_034C,0,False
+Adams_Kaminski_2020_065C,normal,non-cancer,Adams_Kaminski_2020,1,11,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_065C,0,False
+Adams_Kaminski_2020_081C,normal,non-cancer,Adams_Kaminski_2020,1,3,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_081C,0,False
+Adams_Kaminski_2020_084C,normal,non-cancer,Adams_Kaminski_2020,1,4,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_084C,0,False
+Adams_Kaminski_2020_098C,normal,non-cancer,Adams_Kaminski_2020,2,136,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_098C,0,False
+Adams_Kaminski_2020_133C,normal,non-cancer,Adams_Kaminski_2020,1,1378,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_133C,0,False
+Adams_Kaminski_2020_1372C,normal,non-cancer,Adams_Kaminski_2020,2,136,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_1372C,0,False
+Adams_Kaminski_2020_137C,normal,non-cancer,Adams_Kaminski_2020,1,5,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_137C,0,False
+Adams_Kaminski_2020_160C,normal,non-cancer,Adams_Kaminski_2020,1,62,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_160C,0,False
+Adams_Kaminski_2020_192C,normal,non-cancer,Adams_Kaminski_2020,2,86,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_192C,0,False
+Adams_Kaminski_2020_208C,normal,non-cancer,Adams_Kaminski_2020,1,3,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_208C,0,False
+Adams_Kaminski_2020_218C,normal,non-cancer,Adams_Kaminski_2020,4,99,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_218C,0,False
+Adams_Kaminski_2020_222C,normal,non-cancer,Adams_Kaminski_2020,3,143,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_222C,0,False
+Adams_Kaminski_2020_226C,normal,non-cancer,Adams_Kaminski_2020,2,130,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_226C,0,False
+Adams_Kaminski_2020_253C,normal,non-cancer,Adams_Kaminski_2020,1,7,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_253C,0,False
+Adams_Kaminski_2020_296C,normal,non-cancer,Adams_Kaminski_2020,1,97,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_296C,0,False
+Adams_Kaminski_2020_388C,normal,non-cancer,Adams_Kaminski_2020,1,15,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_388C,0,False
+Adams_Kaminski_2020_396C,normal,non-cancer,Adams_Kaminski_2020,1,185,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_396C,0,False
+Adams_Kaminski_2020_439C,normal,non-cancer,Adams_Kaminski_2020,2,33,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_439C,0,False
+Adams_Kaminski_2020_454C,normal,non-cancer,Adams_Kaminski_2020,1,93,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_454C,0,False
+Adams_Kaminski_2020_465C,normal,non-cancer,Adams_Kaminski_2020,1,27,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_465C,0,False
+Adams_Kaminski_2020_483C,normal,non-cancer,Adams_Kaminski_2020,1,37,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_483C,0,False
+Adams_Kaminski_2020_484C,normal,non-cancer,Adams_Kaminski_2020,1,2,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Adams_Kaminski_2020_484C,0,False
+Goveia_Carmeliet_2020_patient_32,squamous cell lung carcinoma,I,Goveia_Carmeliet_2020,1,40,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_32,2762,True
+Goveia_Carmeliet_2020_patient_40,squamous cell lung carcinoma,I,Goveia_Carmeliet_2020,2,250,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_40,7386,False
+Goveia_Carmeliet_2020_patient_41,squamous cell lung carcinoma,II,Goveia_Carmeliet_2020,2,1921,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_41,6115,False
+Goveia_Carmeliet_2020_patient_42,squamous cell lung carcinoma,II,Goveia_Carmeliet_2020,2,67,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_42,4525,False
+Goveia_Carmeliet_2020_patient_45,lung adenocarcinoma,II,Goveia_Carmeliet_2020,2,1145,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_45,4546,False
+Goveia_Carmeliet_2020_patient_46,lung adenocarcinoma,I,Goveia_Carmeliet_2020,2,1470,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_46,6046,False
+Goveia_Carmeliet_2020_patient_50,lung adenocarcinoma,II,Goveia_Carmeliet_2020,2,648,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Goveia_Carmeliet_2020_patient_50,4988,False
+Habermann_Kropski_2020_THD0001,normal,non-cancer,Habermann_Kropski_2020,1,1579,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_THD0001,0,False
+Habermann_Kropski_2020_THD0002,normal,non-cancer,Habermann_Kropski_2020,1,1003,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_THD0002,0,False
+Habermann_Kropski_2020_THD0005,normal,non-cancer,Habermann_Kropski_2020,1,62,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_THD0005,0,False
+Habermann_Kropski_2020_VUHD071,normal,non-cancer,Habermann_Kropski_2020,1,218,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD071,0,False
+Habermann_Kropski_2020_VUHD65,normal,non-cancer,Habermann_Kropski_2020,1,413,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD65,0,False
+Habermann_Kropski_2020_VUHD66,normal,non-cancer,Habermann_Kropski_2020,1,704,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD66,0,False
+Habermann_Kropski_2020_VUHD67,normal,non-cancer,Habermann_Kropski_2020,1,1333,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD67,0,False
+Habermann_Kropski_2020_VUHD68,normal,non-cancer,Habermann_Kropski_2020,1,76,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD68,0,False
+Habermann_Kropski_2020_VUHD69,normal,non-cancer,Habermann_Kropski_2020,1,11,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD69,0,False
+Habermann_Kropski_2020_VUHD70,normal,non-cancer,Habermann_Kropski_2020,1,55,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Habermann_Kropski_2020_VUHD70,0,False
+He_Fan_2021_P1,lung adenocarcinoma,I,He_Fan_2021,2,2090,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & He_Fan_2021_P1,21556,False
+He_Fan_2021_P2,lung adenocarcinoma,II,He_Fan_2021,2,847,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & He_Fan_2021_P2,17949,False
+He_Fan_2021_P3,lung adenocarcinoma,I,He_Fan_2021,2,3272,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & He_Fan_2021_P3,15868,False
+He_Fan_2021_P4,lung adenocarcinoma,I,He_Fan_2021,2,8133,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & He_Fan_2021_P4,19225,False
+He_Fan_2021_P5,lung adenocarcinoma,II,He_Fan_2021,2,500,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & He_Fan_2021_P5,14278,False
+Kim_Lee_2020_P0001,lung adenocarcinoma,I,Kim_Lee_2020,1,146,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0001,2873,False
+Kim_Lee_2020_P0006,lung adenocarcinoma,I,Kim_Lee_2020,2,206,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0006,5567,False
+Kim_Lee_2020_P0008,lung adenocarcinoma,I,Kim_Lee_2020,2,150,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0008,6119,False
+Kim_Lee_2020_P0009,lung adenocarcinoma,II,Kim_Lee_2020,2,412,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0009,5699,False
+Kim_Lee_2020_P0018,lung adenocarcinoma,I,Kim_Lee_2020,2,910,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0018,7415,False
+Kim_Lee_2020_P0019,lung adenocarcinoma,I,Kim_Lee_2020,2,389,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0019,7399,False
+Kim_Lee_2020_P0020,lung adenocarcinoma,I,Kim_Lee_2020,2,559,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0020,8747,False
+Kim_Lee_2020_P0025,lung adenocarcinoma,I,Kim_Lee_2020,1,185,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0025,3896,False
+Kim_Lee_2020_P0028,lung adenocarcinoma,III,Kim_Lee_2020,2,1054,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0028,6940,False
+Kim_Lee_2020_P0030,lung adenocarcinoma,I,Kim_Lee_2020,2,852,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0030,7263,False
+Kim_Lee_2020_P0031,lung adenocarcinoma,III,Kim_Lee_2020,2,464,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0031,8326,False
+Kim_Lee_2020_P0034,lung adenocarcinoma,I,Kim_Lee_2020,2,2079,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P0034,7157,False
+Kim_Lee_2020_P1006,lung adenocarcinoma,IV,Kim_Lee_2020,2,833,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1006,6266,False
+Kim_Lee_2020_P1010,lung adenocarcinoma,IV,Kim_Lee_2020,1,210,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1010,4105,False
+Kim_Lee_2020_P1011,lung adenocarcinoma,IV,Kim_Lee_2020,2,191,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1011,5303,False
+Kim_Lee_2020_P1012,lung adenocarcinoma,IV,Kim_Lee_2020,2,110,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1012,5968,False
+Kim_Lee_2020_P1013,lung adenocarcinoma,IV,Kim_Lee_2020,1,271,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1013,7185,False
+Kim_Lee_2020_P1015,lung adenocarcinoma,III,Kim_Lee_2020,1,161,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1015,886,False
+Kim_Lee_2020_P1019,lung adenocarcinoma,IV,Kim_Lee_2020,1,136,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1019,1867,False
+Kim_Lee_2020_P1028,lung adenocarcinoma,IV,Kim_Lee_2020,1,2608,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1028,3080,False
+Kim_Lee_2020_P1049,lung adenocarcinoma,IV,Kim_Lee_2020,1,102,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1049,1621,False
+Kim_Lee_2020_P1051,lung adenocarcinoma,IV,Kim_Lee_2020,1,863,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1051,2732,False
+Kim_Lee_2020_P1058,lung adenocarcinoma,IV,Kim_Lee_2020,1,336,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1058,2468,False
+Kim_Lee_2020_P1064,lung adenocarcinoma,IV,Kim_Lee_2020,1,11,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P1064,3515,False
+Kim_Lee_2020_P2006,lung adenocarcinoma,I,Kim_Lee_2020,1,1,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P2006,2743,False
+Kim_Lee_2020_P2007,lung adenocarcinoma,I,Kim_Lee_2020,1,1,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P2007,4756,False
+Kim_Lee_2020_P2011,lung adenocarcinoma,I,Kim_Lee_2020,1,1,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P2011,3099,True
+Kim_Lee_2020_P3002,lung adenocarcinoma,IV,Kim_Lee_2020,1,134,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3002,1765,False
+Kim_Lee_2020_P3003,lung adenocarcinoma,IV,Kim_Lee_2020,1,1555,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3003,1813,False
+Kim_Lee_2020_P3004,lung adenocarcinoma,IV,Kim_Lee_2020,1,660,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3004,1182,False
+Kim_Lee_2020_P3006,lung adenocarcinoma,IV,Kim_Lee_2020,1,68,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3006,697,True
+Kim_Lee_2020_P3007,lung adenocarcinoma,IV,Kim_Lee_2020,1,3920,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3007,4450,False
+Kim_Lee_2020_P3012,lung adenocarcinoma,IV,Kim_Lee_2020,1,1208,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3012,1542,True
+Kim_Lee_2020_P3013,lung adenocarcinoma,IV,Kim_Lee_2020,1,983,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3013,3816,True
+Kim_Lee_2020_P3016,lung adenocarcinoma,III,Kim_Lee_2020,1,59,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3016,765,True
+Kim_Lee_2020_P3017,lung adenocarcinoma,IV,Kim_Lee_2020,1,609,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3017,1708,True
+Kim_Lee_2020_P3019,lung adenocarcinoma,IV,Kim_Lee_2020,1,474,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Kim_Lee_2020_P3019,2498,True
+Lambrechts_Thienpont_2018_6149v1_1,squamous cell lung carcinoma,II,Lambrechts_Thienpont_2018,3,152,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Lambrechts_Thienpont_2018_6149v1_1,0,False
+Lambrechts_Thienpont_2018_6149v1_2,squamous cell lung carcinoma,II,Lambrechts_Thienpont_2018,4,281,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Lambrechts_Thienpont_2018_6149v1_2,0,False
+Lambrechts_Thienpont_2018_6149v2_3,lung adenocarcinoma,III,Lambrechts_Thienpont_2018,4,1427,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Lambrechts_Thienpont_2018_6149v2_3,0,False
+Lambrechts_Thienpont_2018_6149v2_4,lung adenocarcinoma,II,Lambrechts_Thienpont_2018,4,1894,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Lambrechts_Thienpont_2018_6149v2_4,0,False
+Lambrechts_Thienpont_2018_6653_6,lung adenocarcinoma,III,Lambrechts_Thienpont_2018,4,408,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Lambrechts_Thienpont_2018_6653_6,0,False
+Lambrechts_Thienpont_2018_6653_7,squamous cell lung carcinoma,I,Lambrechts_Thienpont_2018,4,712,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Lambrechts_Thienpont_2018_6653_7,0,False
+Laughney_Massague_2020_LX255B,lung adenocarcinoma,IV,Laughney_Massague_2020,1,90,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX255B,0,False
+Laughney_Massague_2020_LX653,lung adenocarcinoma,I,Laughney_Massague_2020,1,87,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX653,0,False
+Laughney_Massague_2020_LX661,lung adenocarcinoma,I,Laughney_Massague_2020,1,74,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX661,0,False
+Laughney_Massague_2020_LX666,lung adenocarcinoma,IV,Laughney_Massague_2020,1,494,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX666,0,False
+Laughney_Massague_2020_LX675,lung adenocarcinoma,IV,Laughney_Massague_2020,2,235,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX675,0,False
+Laughney_Massague_2020_LX676,lung adenocarcinoma,I,Laughney_Massague_2020,1,25,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX676,0,False
+Laughney_Massague_2020_LX679,lung adenocarcinoma,II,Laughney_Massague_2020,1,244,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX679,0,False
+Laughney_Massague_2020_LX680,lung adenocarcinoma,I,Laughney_Massague_2020,1,109,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX680,0,False
+Laughney_Massague_2020_LX681,lung adenocarcinoma,I,Laughney_Massague_2020,1,502,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX681,0,False
+Laughney_Massague_2020_LX682,lung adenocarcinoma,I,Laughney_Massague_2020,2,66,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX682,0,False
+Laughney_Massague_2020_LX684,lung adenocarcinoma,I,Laughney_Massague_2020,2,232,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX684,0,False
+Laughney_Massague_2020_LX685,lung adenocarcinoma,I,Laughney_Massague_2020,1,52,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX685,0,False
+Laughney_Massague_2020_LX699,lung adenocarcinoma,IV,Laughney_Massague_2020,1,9,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX699,0,False
+Laughney_Massague_2020_LX701,lung adenocarcinoma,IV,Laughney_Massague_2020,1,26,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Laughney_Massague_2020_LX701,0,False
+Leader_Merad_2021_370,lung adenocarcinoma,II,Leader_Merad_2021,2,219,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_370,4185,False
+Leader_Merad_2021_371,lung adenocarcinoma,I,Leader_Merad_2021,2,151,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_371,6796,False
+Leader_Merad_2021_377,squamous cell lung carcinoma,III,Leader_Merad_2021,2,77,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_377,4250,False
+Leader_Merad_2021_378,lung adenocarcinoma,I,Leader_Merad_2021,2,480,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_378,11764,False
+Leader_Merad_2021_393,lung adenocarcinoma,I,Leader_Merad_2021,1,123,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_393,3198,False
+Leader_Merad_2021_403,lung adenocarcinoma,III,Leader_Merad_2021,2,325,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_403,6194,False
+Leader_Merad_2021_406,lung adenocarcinoma,I,Leader_Merad_2021,2,710,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_406,4341,False
+Leader_Merad_2021_408,lung adenocarcinoma,II,Leader_Merad_2021,2,754,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_408,6042,False
+Leader_Merad_2021_410,lung adenocarcinoma,I,Leader_Merad_2021,2,199,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_410,6430,False
+Leader_Merad_2021_458,lung adenocarcinoma,I,Leader_Merad_2021,2,10,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_458,0,False
+Leader_Merad_2021_460,lung adenocarcinoma,I,Leader_Merad_2021,2,6,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_460,1594,False
+Leader_Merad_2021_514,lung adenocarcinoma,III,Leader_Merad_2021,2,226,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_514,4172,False
+Leader_Merad_2021_522,squamous cell lung carcinoma,II,Leader_Merad_2021,4,648,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_522,12557,False
+Leader_Merad_2021_532,lung adenocarcinoma,I,Leader_Merad_2021,2,4,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_532,4928,False
+Leader_Merad_2021_558,lung adenocarcinoma,,Leader_Merad_2021,1,14,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_558,1436,False
+Leader_Merad_2021_564,lung adenocarcinoma,I,Leader_Merad_2021,2,1977,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_564,10598,False
+Leader_Merad_2021_569,lung adenocarcinoma,I,Leader_Merad_2021,2,133,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_569,4587,False
+Leader_Merad_2021_570,lung adenocarcinoma,II,Leader_Merad_2021,2,103,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_570,5340,False
+Leader_Merad_2021_571,lung adenocarcinoma,I,Leader_Merad_2021,1,88,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_571,3386,False
+Leader_Merad_2021_572,lung adenocarcinoma,I,Leader_Merad_2021,2,232,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_572,6940,False
+Leader_Merad_2021_578,lung adenocarcinoma,I,Leader_Merad_2021,2,247,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_578,6470,False
+Leader_Merad_2021_581,lung adenocarcinoma,II,Leader_Merad_2021,4,767,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_581,10419,False
+Leader_Merad_2021_584,squamous cell lung carcinoma,II,Leader_Merad_2021,2,8,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_584,7118,False
+Leader_Merad_2021_593,lung adenocarcinoma,I,Leader_Merad_2021,2,1114,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_593,11502,False
+Leader_Merad_2021_596,lung adenocarcinoma,I,Leader_Merad_2021,3,5,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_596,12058,True
+Leader_Merad_2021_626,lung adenocarcinoma,I,Leader_Merad_2021,4,43,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_626,16065,False
+Leader_Merad_2021_630,lung adenocarcinoma,I,Leader_Merad_2021,2,74,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_630,12059,True
+Leader_Merad_2021_695,lung adenocarcinoma,II,Leader_Merad_2021,10,1969,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_695,36831,False
+Leader_Merad_2021_706,squamous cell lung carcinoma,II,Leader_Merad_2021,16,1557,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_706,46499,False
+Leader_Merad_2021_714,squamous cell lung carcinoma,II,Leader_Merad_2021,1,1,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_714,4166,False
+Leader_Merad_2021_725,lung adenocarcinoma,I,Leader_Merad_2021,1,46,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_725,6128,False
+Leader_Merad_2021_729,lung adenocarcinoma,II,Leader_Merad_2021,2,2,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_729,7675,True
+Leader_Merad_2021_800,lung adenocarcinoma,I,Leader_Merad_2021,1,21,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Leader_Merad_2021_800,3518,False
+Madissoon_Meyer_2020_343B,normal,non-cancer,Madissoon_Meyer_2020,3,1573,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Madissoon_Meyer_2020_343B,0,False
+Madissoon_Meyer_2020_356C,normal,non-cancer,Madissoon_Meyer_2020,4,1319,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Madissoon_Meyer_2020_356C,0,False
+Madissoon_Meyer_2020_367C,normal,non-cancer,Madissoon_Meyer_2020,4,236,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Madissoon_Meyer_2020_367C,0,False
+Madissoon_Meyer_2020_368C,normal,non-cancer,Madissoon_Meyer_2020,4,259,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Madissoon_Meyer_2020_368C,0,False
+Madissoon_Meyer_2020_390C,normal,non-cancer,Madissoon_Meyer_2020,4,989,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Madissoon_Meyer_2020_390C,0,False
+Maynard_Bivona_2020_TH067,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,65,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH067,465,False
+Maynard_Bivona_2020_TH103,lung adenocarcinoma,IV,Maynard_Bivona_2020,2,69,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH103,206,False
+Maynard_Bivona_2020_TH146,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,1,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH146,113,False
+Maynard_Bivona_2020_TH155,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,22,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH155,59,False
+Maynard_Bivona_2020_TH156,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,6,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH156,198,False
+Maynard_Bivona_2020_TH158,lung adenocarcinoma,IV,Maynard_Bivona_2020,2,8,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH158,114,True
+Maynard_Bivona_2020_TH169,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,138,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH169,175,True
+Maynard_Bivona_2020_TH171,squamous cell lung carcinoma,IV,Maynard_Bivona_2020,1,641,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH171,1155,True
+Maynard_Bivona_2020_TH179,lung adenocarcinoma,IV,Maynard_Bivona_2020,3,168,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH179,2398,False
+Maynard_Bivona_2020_TH179_NAT,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,60,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH179_NAT,420,True
+Maynard_Bivona_2020_TH185,lung adenocarcinoma,IV,Maynard_Bivona_2020,2,955,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH185,2245,False
+Maynard_Bivona_2020_TH205,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,13,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH205,410,True
+Maynard_Bivona_2020_TH210,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,15,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH210,0,False
+Maynard_Bivona_2020_TH217,lung adenocarcinoma,I,Maynard_Bivona_2020,1,4,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH217,35,True
+Maynard_Bivona_2020_TH218,lung adenocarcinoma,I,Maynard_Bivona_2020,2,20,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH218,0,False
+Maynard_Bivona_2020_TH220,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,115,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH220,585,False
+Maynard_Bivona_2020_TH222,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,8,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH222,675,False
+Maynard_Bivona_2020_TH223,lung adenocarcinoma,III,Maynard_Bivona_2020,1,1,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH223,387,False
+Maynard_Bivona_2020_TH225,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,19,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH225,298,False
+Maynard_Bivona_2020_TH226,lung adenocarcinoma,IV,Maynard_Bivona_2020,3,496,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH226,2037,True
+Maynard_Bivona_2020_TH227,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,65,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH227,203,False
+Maynard_Bivona_2020_TH231,lung adenocarcinoma,IV,Maynard_Bivona_2020,2,101,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH231,508,True
+Maynard_Bivona_2020_TH236,lung adenocarcinoma,IV,Maynard_Bivona_2020,1,146,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH236,924,True
+Maynard_Bivona_2020_TH238,lung adenocarcinoma,I,Maynard_Bivona_2020,1,308,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH238,1228,True
+Maynard_Bivona_2020_TH238_NAT,lung adenocarcinoma,I,Maynard_Bivona_2020,1,45,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH238_NAT,568,True
+Maynard_Bivona_2020_TH248,lung adenocarcinoma,III,Maynard_Bivona_2020,2,309,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH248,1335,True
+Maynard_Bivona_2020_TH266,lung adenocarcinoma,IV,Maynard_Bivona_2020,2,76,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Maynard_Bivona_2020_TH266,1260,False
+Mayr_Schiller_2020_muc10380,normal,non-cancer,Mayr_Schiller_2020,1,165,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc10380,0,False
+Mayr_Schiller_2020_muc3843,normal,non-cancer,Mayr_Schiller_2020,1,366,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc3843,0,False
+Mayr_Schiller_2020_muc4658,normal,non-cancer,Mayr_Schiller_2020,1,329,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc4658,0,False
+Mayr_Schiller_2020_muc5103,normal,non-cancer,Mayr_Schiller_2020,1,158,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc5103,0,False
+Mayr_Schiller_2020_muc5105,normal,non-cancer,Mayr_Schiller_2020,1,166,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc5105,0,False
+Mayr_Schiller_2020_muc5212,normal,non-cancer,Mayr_Schiller_2020,1,198,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc5212,0,False
+Mayr_Schiller_2020_muc5213,normal,non-cancer,Mayr_Schiller_2020,1,82,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc5213,0,False
+Mayr_Schiller_2020_muc9832,normal,non-cancer,Mayr_Schiller_2020,1,130,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc9832,0,False
+Mayr_Schiller_2020_muc9833,normal,non-cancer,Mayr_Schiller_2020,1,466,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Mayr_Schiller_2020_muc9833,0,False
+Reyfman_Misharin_2018_Donor_01,normal,non-cancer,Reyfman_Misharin_2018,1,1763,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_01,0,False
+Reyfman_Misharin_2018_Donor_02,normal,non-cancer,Reyfman_Misharin_2018,1,1692,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_02,0,False
+Reyfman_Misharin_2018_Donor_03,normal,non-cancer,Reyfman_Misharin_2018,1,1574,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_03,0,False
+Reyfman_Misharin_2018_Donor_04,normal,non-cancer,Reyfman_Misharin_2018,1,2555,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_04,0,False
+Reyfman_Misharin_2018_Donor_05,normal,non-cancer,Reyfman_Misharin_2018,1,2313,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_05,0,False
+Reyfman_Misharin_2018_Donor_06,normal,non-cancer,Reyfman_Misharin_2018,1,1408,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_06,0,False
+Reyfman_Misharin_2018_Donor_07,normal,non-cancer,Reyfman_Misharin_2018,1,3476,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_07,0,False
+Reyfman_Misharin_2018_Donor_08,normal,non-cancer,Reyfman_Misharin_2018,1,2766,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Reyfman_Misharin_2018_Donor_08,0,False
+Travaglini_Krasnow_2020_Lung_P1,normal,non-cancer,Travaglini_Krasnow_2020,2,959,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Travaglini_Krasnow_2020_Lung_P1,0,False
+Travaglini_Krasnow_2020_Lung_P2,normal,non-cancer,Travaglini_Krasnow_2020,2,532,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Travaglini_Krasnow_2020_Lung_P2,0,False
+Travaglini_Krasnow_2020_Lung_P3,normal,non-cancer,Travaglini_Krasnow_2020,3,584,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Travaglini_Krasnow_2020_Lung_P3,0,False
+UKIM-V-2_P10,lung adenocarcinoma,II,UKIM-V,2,444,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P10,14549,False
+UKIM-V-2_P11,lung adenocarcinoma,III,UKIM-V,2,830,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P11,8267,False
+UKIM-V-2_P12,squamous cell lung carcinoma,III,UKIM-V,2,497,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P12,8220,False
+UKIM-V-2_P13,lung adenocarcinoma,I,UKIM-V,2,90,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P13,7446,False
+UKIM-V-2_P14,lung adenocarcinoma,I,UKIM-V,2,975,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P14,9408,False
+UKIM-V-2_P15,lung adenocarcinoma,IV,UKIM-V,2,528,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P15,6781,False
+UKIM-V-2_P16,lung adenocarcinoma,I,UKIM-V,2,973,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P16,7357,False
+UKIM-V-2_P17,squamous cell lung carcinoma,I,UKIM-V,2,23,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P17,4543,False
+UKIM-V-2_P4,lung adenocarcinoma,I,UKIM-V,2,196,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P4,3937,True
+UKIM-V-2_P5,lung adenocarcinoma,II,UKIM-V,2,76,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P5,5521,True
+UKIM-V-2_P6,squamous cell lung carcinoma,II,UKIM-V,2,160,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P6,8837,False
+UKIM-V-2_P7,lung adenocarcinoma,III,UKIM-V,2,318,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P7,6046,True
+UKIM-V-2_P8,squamous cell lung carcinoma,I,UKIM-V,2,103,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P8,3181,True
+UKIM-V-2_P9,lung adenocarcinoma,I,UKIM-V,2,743,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V-2_P9,8022,False
+UKIM-V_P1,lung adenocarcinoma,I,UKIM-V,2,165,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V_P1,2496,True
+UKIM-V_P2,squamous cell lung carcinoma,I,UKIM-V,2,2241,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V_P2,11735,False
+UKIM-V_P3,lung adenocarcinoma,I,UKIM-V,2,417,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & UKIM-V_P3,6556,True
+Vieira_Teichmann_2019_Dropseq_1,normal,non-cancer,Vieira_Teichmann_2019,1,443,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Vieira_Teichmann_2019_Dropseq_1,0,False
+Vieira_Teichmann_2019_Dropseq_2,normal,non-cancer,Vieira_Teichmann_2019,1,415,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Vieira_Teichmann_2019_Dropseq_2,0,False
+Vieira_Teichmann_2019_Dropseq_3,normal,non-cancer,Vieira_Teichmann_2019,1,204,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Vieira_Teichmann_2019_Dropseq_3,0,False
+Vieira_Teichmann_2019_Dropseq_4,normal,non-cancer,Vieira_Teichmann_2019,1,400,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Vieira_Teichmann_2019_Dropseq_4,0,False
+Wu_Zhou_2021_P1,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,2766,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P1,3945,False
+Wu_Zhou_2021_P10,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,1740,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P10,2622,False
+Wu_Zhou_2021_P12,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,361,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P12,709,False
+Wu_Zhou_2021_P13,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,125,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P13,790,False
+Wu_Zhou_2021_P14,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,852,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P14,1244,False
+Wu_Zhou_2021_P15,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,1645,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P15,1996,False
+Wu_Zhou_2021_P16,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,628,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P16,780,False
+Wu_Zhou_2021_P17,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,5168,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P17,5229,False
+Wu_Zhou_2021_P18,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,908,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P18,2014,False
+Wu_Zhou_2021_P19,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,74,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P19,362,False
+Wu_Zhou_2021_P2,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,184,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P2,207,False
+Wu_Zhou_2021_P20,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,179,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P20,203,False
+Wu_Zhou_2021_P21,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,1249,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P21,1412,False
+Wu_Zhou_2021_P22,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,27,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P22,423,False
+Wu_Zhou_2021_P23,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,1198,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P23,1689,False
+Wu_Zhou_2021_P24,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,82,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P24,312,False
+Wu_Zhou_2021_P25,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,1834,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P25,2138,False
+Wu_Zhou_2021_P26,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,32,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P26,229,True
+Wu_Zhou_2021_P27,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,21,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P27,290,False
+Wu_Zhou_2021_P28,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,411,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P28,1618,False
+Wu_Zhou_2021_P29,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,528,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P29,641,False
+Wu_Zhou_2021_P3,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,4307,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P3,4423,False
+Wu_Zhou_2021_P30,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,449,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P30,610,True
+Wu_Zhou_2021_P31,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,216,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P31,256,True
+Wu_Zhou_2021_P32,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,219,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P32,420,True
+Wu_Zhou_2021_P33,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,185,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P33,219,True
+Wu_Zhou_2021_P34,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,274,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P34,699,False
+Wu_Zhou_2021_P35,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,520,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P35,689,False
+Wu_Zhou_2021_P36,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,134,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P36,285,True
+Wu_Zhou_2021_P37,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,12,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P37,1947,True
+Wu_Zhou_2021_P38,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,181,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P38,1073,False
+Wu_Zhou_2021_P39,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,478,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P39,1527,False
+Wu_Zhou_2021_P4,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,606,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P4,3571,True
+Wu_Zhou_2021_P40,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,14,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P40,801,True
+Wu_Zhou_2021_P41,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,3204,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P41,3634,True
+Wu_Zhou_2021_P5,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,1109,train,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P5,1773,False
+Wu_Zhou_2021_P6,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,216,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P6,1101,True
+Wu_Zhou_2021_P7,squamous cell lung carcinoma,III or IV,Wu_Zhou_2021,1,170,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P7,2311,True
+Wu_Zhou_2021_P8,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,397,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P8,1055,True
+Wu_Zhou_2021_P9,lung adenocarcinoma,III or IV,Wu_Zhou_2021,1,1553,test,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Wu_Zhou_2021_P9,2612,True
+Zilionis_Klein_2019_patient_1,squamous cell lung carcinoma,II,Zilionis_Klein_2019,4,911,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_1,0,False
+Zilionis_Klein_2019_patient_2,squamous cell lung carcinoma,III,Zilionis_Klein_2019,2,65,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_2,0,False
+Zilionis_Klein_2019_patient_3,lung adenocarcinoma,IV,Zilionis_Klein_2019,3,466,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_3,0,False
+Zilionis_Klein_2019_patient_4,lung adenocarcinoma,I,Zilionis_Klein_2019,3,163,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_4,0,False
+Zilionis_Klein_2019_patient_5,lung adenocarcinoma,IV,Zilionis_Klein_2019,2,492,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_5,0,False
+Zilionis_Klein_2019_patient_6,lung adenocarcinoma,I,Zilionis_Klein_2019,2,168,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_6,0,False
+Zilionis_Klein_2019_patient_7,lung adenocarcinoma,III,Zilionis_Klein_2019,2,514,not in corpus,1e6a6ef9-7ec9-4c90-bbfb-2ad3c3165fd1 & Zilionis_Klein_2019_patient_7,0,False
