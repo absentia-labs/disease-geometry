@@ -13,6 +13,7 @@ A geometric and topological framework that places diseases, cell types, and tiss
 7. [Reproducing the paper](#reproducing-the-paper)
 8. [Known path caveats](#known-path-caveats)
 9. [Citation](#citation)
+10. [License](#license)
 
 ## Overview
 
@@ -102,6 +103,7 @@ The repository separates **data acquisition and preprocessing** (`data/`), **mod
 │   ├── train.sh
 │   ├── train-curvature.sh
 │   └── train-curvature2.sh
+├── LICENSE
 ├── README.md
 └── requirements.txt
 ```
@@ -227,3 +229,7 @@ cd model && bash train.sh
   year    = {2026}
 }
 ```
+
+## License
+
+This project is licensed under the MIT License — see [`LICENSE`](LICENSE) for details.
